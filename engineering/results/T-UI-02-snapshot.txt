@@ -1,0 +1,8 @@
+c84262cb760356a2579787913bd31ebbfe92200bd07b0d912851d087f4d04131  v0/core/src/main.c
+341cca5197f04bb1061e02418aa1ac5fa5ab65f28b6745a3cfe89c16fe5d182d  v0/core/src/usb/hid_callbacks.c
+ca8396d4d0850c9db325a2cf44feaca832e285817669693d7fef3491b1a5995e  v0/core/src/usb/hid_proto.c
+9c2142096b30d8d36be2d54f4af9ca0b13b0845c4d121fd0ffd7123747087b00  v0/core/src/usb/hid_proto.h
+cff4457a9ec123a56c4ace315c3f61b16abf1a2b2fee85a829244bdd2e7eb684  v0/core/src/usb/usb_descriptors.c
+757f9eb3a4b30a2179dd84877c7f5821cfc71513198fc94c1e160181f2dceafe  v0/core/src/usb/usb_descriptors.h
+0a9abec677b52a069aedfb74c462811d9534ee40ad6f08b81c2c4b2ccd0b2efc  v0/core/test/test_hid_proto.c
+d0cbc9a171736ca9e0266b3bd1c88ec346e18a1d3b2f04762e0049088dade01c  v0/core/Makefile

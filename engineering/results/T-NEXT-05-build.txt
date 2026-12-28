@@ -1,0 +1,72 @@
+T-NEXT-05-BUILD — V0 firmware rebuild (mechanical)
+Date: 2026-12-26
+Agent: worker-executor
+Scope: pio run only; no flash, no HID, no source edits
+
+=== Command 1: pre-build snapshot verify ===
+$ cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet && sha256sum -c engineering/results/T-NEXT-04-snapshot.txt
+v0/core/src/main.c: OK
+v0/core/src/usb/hid_proto.c: OK
+v0/core/src/usb/hid_proto.h: OK
+v0/core/src/app/account.c: OK
+v0/core/src/app/account.h: OK
+v0/core/test/test_hid_proto.c: OK
+v0/core/test/test_account.c: OK
+desktop/noir_companion/ui.py: OK
+desktop/noir_companion/controller.py: OK
+desktop/noir_companion/proto.py: OK
+desktop/noir_companion/transport.py: OK
+desktop/tests/test_companion.py: OK
+exit code: 0
+
+=== Command 2: pio run ===
+$ export PATH="$HOME/.platformio/penv/bin:$PATH" && cd .../v0/core && pio run
+Processing blackpill_f401cc (platform: ststm32; board: blackpill_f401cc; framework: stm32cube)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/ststm32/blackpill_f401cc.html
+PLATFORM: ST STM32 (20.0.0) > WeAct Studio BlackPill V2.0 (STM32F401CC)
+HARDWARE: STM32F401CCU6 84MHz, 64KB RAM, 256KB Flash
+DEBUG: Current (blackmagic) External (blackmagic, cmsis-dap, jlink, stlink)
+PACKAGES: 
+ - framework-stm32cubef4 @ 1.28.3 
+ - tool-dfuutil @ 1.11.0 
+ - tool-ldscripts-ststm32 @ 0.3.0 
+ - toolchain-gccarmnoneeabi @ 1.70201.0 (7.2.1)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ off, Compatibility ~ soft
+Found 61 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Checking size .pio/build/blackpill_f401cc/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]   5.9% (used 3872 bytes from 65536 bytes)
+Flash: [==        ]  22.8% (used 59812 bytes from 262144 bytes)
+========================= [SUCCESS] Took 0.90 seconds =========================
+exit code: 0
+
+=== Command 3: artifact listing ===
+$ ls -l --time-style=long-iso .pio/build/blackpill_f401cc/firmware.bin .pio/build/blackpill_f401cc/firmware.elf
+-rwxr-xr-x 1 arnav-panjla arnav-panjla  59828 2026-12-26 04:25 .pio/build/blackpill_f401cc/firmware.bin
+-rwxr-xr-x 1 arnav-panjla arnav-panjla 165456 2026-12-26 04:25 .pio/build/blackpill_f401cc/firmware.elf
+exit code: 0
+
+=== Command 4: firmware.bin sha256 ===
+$ sha256sum .pio/build/blackpill_f401cc/firmware.bin
+5dab5f9a07a3d5c3dca520d70e99774ea062ff6b9ece80c8bf851efe7d29a759  .pio/build/blackpill_f401cc/firmware.bin
+exit code: 0
+
+=== Command 5: post-build snapshot verify ===
+$ sha256sum -c engineering/results/T-NEXT-04-snapshot.txt
+(all 12 entries: OK)
+exit code: 0
+
+=== Acceptance ===
+PRE snapshot: PASS
+pio run: SUCCESS
+firmware.bin: exists (59828 bytes)
+POST snapshot: PASS
+Source edits by agent: none
+
+firmware.bin sha256: 5dab5f9a07a3d5c3dca520d70e99774ea062ff6b9ece80c8bf851efe7d29a759

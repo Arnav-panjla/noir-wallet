@@ -1,0 +1,104 @@
+T-UI-01 implementer evidence
+date: 2026-12-26T00:59:07+05:30
+
+=== HOST TESTS ===
+command: cd v0/core && make && ./host_test && ./host_test_account
+
+make: Nothing to be done for 'all'.
+make_exit=0
+
+--- ./host_test ---
+PASS  bip39 entropy->words
+PASS  bip39 words match (abandon x11 about)
+  mnemonic: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+PASS  bip39 seed vector (TREZOR)
+PASS  derive m/44'/60'/0'/0/0
+PASS  address == 0xf39F... (Hardhat account 0)
+PASS  sign hash
+PASS  verify signature
+PASS  RFC6979 deterministic (same sig twice)
+
+ALL PASS (0 failures)
+host_test_exit=0
+
+--- ./host_test_account ---
+PASS  act is a complete word
+PASS  act prefixes longer words
+PASS  act still has next letters
+PASS  Center accepts short word act
+PASS  accepted word is act
+PASS  acro is not a complete word
+PASS  acro uniquely matches across
+PASS  unique full match accepted
+PASS  unique match expands to across
+PASS  new wallet creation disabled
+PASS  import public vector
+PASS  account open after valid import
+PASS  public vector address
+PASS  words hidden after account open
+PASS  UI import public vector
+PASS  UI path matches public address
+PASS  end session clears account
+PASS  re-enter same test words
+PASS  re-entry restores same address
+PASS  invalid checksum rejected
+PASS  invalid checksum does not open account
+PASS  UI rejects invalid checksum
+PASS  UI shows checksum failure
+PASS  failed UI import stays closed
+PASS  home cursor on New test wallet
+PASS  new wallet shows disabled
+PASS  selecting new wallet does not open account
+PASS  selecting new wallet writes no words
+PASS  home Center starts load warning
+PASS  home Center does not generate a wallet
+PASS  open account for nav test
+PASS  lands on Account 1
+PASS  Left on Account 1 stays put
+PASS  Account 1 cannot show words
+PASS  Show address opens
+PASS  Left from address returns to Account 1
+PASS  address Left never returns to words
+PASS  still no word access
+PASS  idle not yet expired
+PASS  idle expires at 5 min
+PASS  idle uses elapsed time
+PASS  open account for timeout
+PASS  session holds before timeout
+PASS  account still open before timeout
+PASS  timeout fires
+PASS  timeout ends session
+PASS  timeout returns home
+PASS  timeout clears setup words
+
+ALL PASS (0 failures)
+host_test_account_exit=0
+
+=== PLATFORMIO BUILD ===
+TinyUSB present: v0/core/lib/tinyusb
+command: export PATH="$HOME/.platformio/penv/bin:$PATH" && cd v0/core && pio run
+
+Processing blackpill_f401cc (platform: ststm32; board: blackpill_f401cc; framework: stm32cube)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/ststm32/blackpill_f401cc.html
+PLATFORM: ST STM32 (20.0.0) > WeAct Studio BlackPill V2.0 (STM32F401CC)
+HARDWARE: STM32F401CCU6 84MHz, 64KB RAM, 256KB Flash
+DEBUG: Current (blackmagic) External (blackmagic, cmsis-dap, jlink, stlink)
+PACKAGES: 
+ - framework-stm32cubef4 @ 1.28.3 
+ - tool-dfuutil @ 1.11.0 
+ - tool-ldscripts-ststm32 @ 0.3.0 
+ - toolchain-gccarmnoneeabi @ 1.70201.0 (7.2.1)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ off, Compatibility ~ soft
+Found 61 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Checking size .pio/build/blackpill_f401cc/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]   5.6% (used 3668 bytes from 65536 bytes)
+Flash: [==        ]  21.9% (used 57460 bytes from 262144 bytes)
+========================= [SUCCESS] Took 0.73 seconds =========================
+pio_run_exit=0

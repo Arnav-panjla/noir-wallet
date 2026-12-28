@@ -1,0 +1,163 @@
+T-UI-01-EXEC mechanical verification
+Date: 2026-12-26
+Working directory: /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet
+
+================================================================================
+COMMAND 1
+================================================================================
+$ cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core && make clean && make && ./host_test && ./host_test_account
+
+EXIT CODE: 0
+
+OUTPUT:
+rm -f host_test host_test_account
+gcc -O2 -std=gnu99 -Wall -Wno-unused-function -Ilib/trezor-crypto -Isrc/crypto -Isrc/app -DUSE_BIP32_25519_CURVES=0 -DUSE_NEM=0 -DUSE_CARDANO=0 -DUSE_INSECURE_PRNG=1 -ffunction-sections -fdata-sections test/test_wallet.c src/crypto/wallet.c lib/trezor-crypto/bignum.c lib/trezor-crypto/ecdsa.c lib/trezor-crypto/curves.c lib/trezor-crypto/secp256k1.c lib/trezor-crypto/nist256p1.c lib/trezor-crypto/hmac.c lib/trezor-crypto/bip32.c lib/trezor-crypto/bip39.c lib/trezor-crypto/bip39_english.c lib/trezor-crypto/pbkdf2.c lib/trezor-crypto/base58.c lib/trezor-crypto/sha2.c lib/trezor-crypto/sha3.c lib/trezor-crypto/hasher.c lib/trezor-crypto/memzero.c lib/trezor-crypto/rfc6979.c lib/trezor-crypto/hmac_drbg.c lib/trezor-crypto/der.c lib/trezor-crypto/consteq.c lib/trezor-crypto/buffer.c lib/trezor-crypto/rand.c lib/trezor-crypto/rand_insecure.c -o host_test -Wl,--gc-sections
+lib/trezor-crypto/rand_insecure.c:44:9: note: ‘#pragma message: NOT SUITABLE FOR PRODUCTION USE! Replace random_buffer() function with your own secure code.’
+   44 | #pragma message( \
+      |         ^~~~~~~
+gcc -O2 -std=gnu99 -Wall -Wno-unused-function -Ilib/trezor-crypto -Isrc/crypto -Isrc/app -DUSE_BIP32_25519_CURVES=0 -DUSE_NEM=0 -DUSE_CARDANO=0 -DUSE_INSECURE_PRNG=1 -ffunction-sections -fdata-sections test/test_account.c src/crypto/wallet.c src/app/account.c src/app/word_entry.c lib/trezor-crypto/bignum.c lib/trezor-crypto/ecdsa.c lib/trezor-crypto/curves.c lib/trezor-crypto/secp256k1.c lib/trezor-crypto/nist256p1.c lib/trezor-crypto/hmac.c lib/trezor-crypto/bip32.c lib/trezor-crypto/bip39.c lib/trezor-crypto/bip39_english.c lib/trezor-crypto/pbkdf2.c lib/trezor-crypto/base58.c lib/trezor-crypto/sha2.c lib/trezor-crypto/sha3.c lib/trezor-crypto/hasher.c lib/trezor-crypto/memzero.c lib/trezor-crypto/rfc6979.c lib/trezor-crypto/hmac_drbg.c lib/trezor-crypto/der.c lib/trezor-crypto/consteq.c lib/trezor-crypto/buffer.c lib/trezor-crypto/rand.c lib/trezor-crypto/rand_insecure.c -o host_test_account -Wl,--gc-sections
+lib/trezor-crypto/rand_insecure.c:44:9: note: ‘#pragma message: NOT SUITABLE FOR PRODUCTION USE! Replace random_buffer() function with your own secure code.’
+   44 | #pragma message( \
+      |         ^~~~~~~
+PASS  bip39 entropy->words
+PASS  bip39 words match (abandon x11 about)
+  mnemonic: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+PASS  bip39 seed vector (TREZOR)
+PASS  derive m/44'/60'/0'/0/0
+PASS  address == 0xf39F... (Hardhat account 0)
+PASS  sign hash
+PASS  verify signature
+PASS  RFC6979 deterministic (same sig twice)
+
+ALL PASS (0 failures)
+PASS  act is a complete word
+PASS  act prefixes longer words
+PASS  act still has next letters
+PASS  Center accepts short word act
+PASS  accepted word is act
+PASS  acro is not a complete word
+PASS  acro uniquely matches across
+PASS  unique full match accepted
+PASS  unique match expands to across
+PASS  new wallet creation disabled
+PASS  import public vector
+PASS  account open after valid import
+PASS  public vector address
+PASS  words hidden after account open
+PASS  UI import public vector
+PASS  UI path matches public address
+PASS  end session clears account
+PASS  re-enter same test words
+PASS  re-entry restores same address
+PASS  invalid checksum rejected
+PASS  invalid checksum does not open account
+PASS  UI rejects invalid checksum
+PASS  UI shows checksum failure
+PASS  failed UI import stays closed
+PASS  home cursor on New test wallet
+PASS  new wallet shows disabled
+PASS  selecting new wallet does not open account
+PASS  selecting new wallet writes no words
+PASS  home Center starts load warning
+PASS  home Center does not generate a wallet
+PASS  open account for nav test
+PASS  lands on Account 1
+PASS  Left on Account 1 stays put
+PASS  Account 1 cannot show words
+PASS  Show address opens
+PASS  Left from address returns to Account 1
+PASS  address Left never returns to words
+PASS  still no word access
+PASS  idle not yet expired
+PASS  idle expires at 5 min
+PASS  idle uses elapsed time
+PASS  open account for timeout
+PASS  session holds before timeout
+PASS  account still open before timeout
+PASS  timeout fires
+PASS  timeout ends session
+PASS  timeout returns home
+PASS  timeout clears setup words
+
+ALL PASS (0 failures)
+
+HOST TESTS: PASSED (host_test and host_test_account, 0 failures each)
+
+================================================================================
+COMMAND 2
+================================================================================
+$ export PATH="$HOME/.platformio/penv/bin:$PATH" && cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core && pio run
+
+EXIT CODE: 0
+
+OUTPUT:
+Processing blackpill_f401cc (platform: ststm32; board: blackpill_f401cc; framework: stm32cube)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/ststm32/blackpill_f401cc.html
+PLATFORM: ST STM32 (20.0.0) > WeAct Studio BlackPill V2.0 (STM32F401CC)
+HARDWARE: STM32F401CCU6 84MHz, 64KB RAM, 256KB Flash
+DEBUG: Current (blackmagic) External (blackmagic, cmsis-dap, jlink, stlink)
+PACKAGES: 
+ - framework-stm32cubef4 @ 1.28.3 
+ - tool-dfuutil @ 1.11.0 
+ - tool-ldscripts-ststm32 @ 0.3.0 
+ - toolchain-gccarmnoneeabi @ 1.70201.0 (7.2.1)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ off, Compatibility ~ soft
+Found 61 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Checking size .pio/build/blackpill_f401cc/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]   5.6% (used 3668 bytes from 65536 bytes)
+Flash: [==        ]  21.9% (used 57460 bytes from 262144 bytes)
+========================= [SUCCESS] Took 0.96 seconds =========================
+
+PIO RUN: SUCCEEDED
+
+================================================================================
+COMMAND 3
+================================================================================
+$ cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet && sha256sum v0/core/src/main.c v0/core/src/ui/screens.c v0/core/src/ui/screens.h v0/core/src/app/account.c v0/core/src/app/account.h v0/core/src/app/word_entry.c v0/core/src/app/word_entry.h v0/core/test/test_account.c v0/core/test/test_wallet.c v0/core/Makefile
+
+EXIT CODE: 0
+
+OUTPUT:
+bcc6d0999126c22c060b6f8acfae47c3bbb55b9b5c864f4649bec7695318ece9  v0/core/src/main.c
+9d6aef19fa54138bafe412d12892f8a127957d10076c41047881d036e5aec422  v0/core/src/ui/screens.c
+64bcc8ce584197a85aa9c5213c511c6093769483ddc30ca0cc86a42892740803  v0/core/src/ui/screens.h
+69bc2a46c09bf4dd810aa5ada1d3185bf56097f6165af4a07a219dc007993ef8  v0/core/src/app/account.c
+c2fc13598c58c56bad2906a605285caffc2ca1dcb87c5e4f155c6107c53b87c1  v0/core/src/app/account.h
+ded2d4e2c7ade667e26e87d906cb0b80cf946bdd023018d6fe116e66ff1c9e02  v0/core/src/app/word_entry.c
+f5a213e64ebebb66fe7e7d373003e8040ead87eb9f985ad8719ccee7b920f3ef  v0/core/src/app/word_entry.h
+365c00a09995d3c04156bd99346b144b758040dc2d1eab7d85ffc91a006bba6d  v0/core/test/test_account.c
+776e97809273ea1a352fa7125abca897d5488725817e5b1247b0ea3d9978cba9  v0/core/test/test_wallet.c
+8f274f23f886adfa20ec1afe35ffa5151ff2e0d07a8799ee0205bc46cfbef1d5  v0/core/Makefile
+
+================================================================================
+SNAPSHOT COMPARISON (vs engineering/results/T-UI-01-snapshot.txt)
+================================================================================
+Baseline file paths (9 entries; does not include test_wallet.c):
+
+  main.c          MATCH
+  screens.c       MATCH
+  screens.h       MATCH
+  account.c       MATCH
+  account.h       MATCH
+  word_entry.c    MATCH
+  word_entry.h    MATCH
+  test_account.c  MATCH
+  Makefile        MATCH
+
+Command 3 also hashed test_wallet.c (776e9780...); no baseline line in T-UI-01-snapshot.txt.
+
+SNAPSHOT HASHES MATCH: YES (9/9 paths present in snapshot identical to exec run)
+
+================================================================================
+SUMMARY
+================================================================================
+Host tests: PASS
+pio run: SUCCESS
+Snapshot: MATCH (all baseline paths)

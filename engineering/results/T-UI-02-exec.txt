@@ -1,0 +1,196 @@
+T-UI-02-EXEC mechanical verification transcript
+Date: 2026-12-26
+Repo: /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet
+
+================================================================================
+COMMAND 1: host tests
+cd v0/core && make clean && make && ./host_test && ./host_test_account && ./host_test_hid_proto
+rm -f host_test host_test_account host_test_hid_proto
+gcc -O2 -std=gnu99 -Wall -Wno-unused-function -Ilib/trezor-crypto -Isrc/crypto -Isrc/app -Isrc/usb -DUSE_BIP32_25519_CURVES=0 -DUSE_NEM=0 -DUSE_CARDANO=0 -DUSE_INSECURE_PRNG=1 -ffunction-sections -fdata-sections test/test_wallet.c src/crypto/wallet.c lib/trezor-crypto/bignum.c lib/trezor-crypto/ecdsa.c lib/trezor-crypto/curves.c lib/trezor-crypto/secp256k1.c lib/trezor-crypto/nist256p1.c lib/trezor-crypto/hmac.c lib/trezor-crypto/bip32.c lib/trezor-crypto/bip39.c lib/trezor-crypto/bip39_english.c lib/trezor-crypto/pbkdf2.c lib/trezor-crypto/base58.c lib/trezor-crypto/sha2.c lib/trezor-crypto/sha3.c lib/trezor-crypto/hasher.c lib/trezor-crypto/memzero.c lib/trezor-crypto/rfc6979.c lib/trezor-crypto/hmac_drbg.c lib/trezor-crypto/der.c lib/trezor-crypto/consteq.c lib/trezor-crypto/buffer.c lib/trezor-crypto/rand.c lib/trezor-crypto/rand_insecure.c -o host_test -Wl,--gc-sections
+lib/trezor-crypto/rand_insecure.c:44:9: note: ‘#pragma message: NOT SUITABLE FOR PRODUCTION USE! Replace random_buffer() function with your own secure code.’
+   44 | #pragma message( \
+      |         ^~~~~~~
+gcc -O2 -std=gnu99 -Wall -Wno-unused-function -Ilib/trezor-crypto -Isrc/crypto -Isrc/app -Isrc/usb -DUSE_BIP32_25519_CURVES=0 -DUSE_NEM=0 -DUSE_CARDANO=0 -DUSE_INSECURE_PRNG=1 -ffunction-sections -fdata-sections test/test_account.c src/crypto/wallet.c src/app/account.c src/app/word_entry.c lib/trezor-crypto/bignum.c lib/trezor-crypto/ecdsa.c lib/trezor-crypto/curves.c lib/trezor-crypto/secp256k1.c lib/trezor-crypto/nist256p1.c lib/trezor-crypto/hmac.c lib/trezor-crypto/bip32.c lib/trezor-crypto/bip39.c lib/trezor-crypto/bip39_english.c lib/trezor-crypto/pbkdf2.c lib/trezor-crypto/base58.c lib/trezor-crypto/sha2.c lib/trezor-crypto/sha3.c lib/trezor-crypto/hasher.c lib/trezor-crypto/memzero.c lib/trezor-crypto/rfc6979.c lib/trezor-crypto/hmac_drbg.c lib/trezor-crypto/der.c lib/trezor-crypto/consteq.c lib/trezor-crypto/buffer.c lib/trezor-crypto/rand.c lib/trezor-crypto/rand_insecure.c -o host_test_account -Wl,--gc-sections
+lib/trezor-crypto/rand_insecure.c:44:9: note: ‘#pragma message: NOT SUITABLE FOR PRODUCTION USE! Replace random_buffer() function with your own secure code.’
+   44 | #pragma message( \
+      |         ^~~~~~~
+gcc -O2 -std=gnu99 -Wall -Wno-unused-function -Ilib/trezor-crypto -Isrc/crypto -Isrc/app -Isrc/usb -DUSE_BIP32_25519_CURVES=0 -DUSE_NEM=0 -DUSE_CARDANO=0 -DUSE_INSECURE_PRNG=1 -ffunction-sections -fdata-sections test/test_hid_proto.c src/usb/hid_proto.c -o host_test_hid_proto -Wl,--gc-sections
+PASS  bip39 entropy->words
+PASS  bip39 words match (abandon x11 about)
+  mnemonic: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+PASS  bip39 seed vector (TREZOR)
+PASS  derive m/44'/60'/0'/0/0
+PASS  address == 0xf39F... (Hardhat account 0)
+PASS  sign hash
+PASS  verify signature
+PASS  RFC6979 deterministic (same sig twice)
+
+ALL PASS (0 failures)
+PASS  act is a complete word
+PASS  act prefixes longer words
+PASS  act still has next letters
+PASS  Center accepts short word act
+PASS  accepted word is act
+PASS  acro is not a complete word
+PASS  acro uniquely matches across
+PASS  unique full match accepted
+PASS  unique match expands to across
+PASS  new wallet creation disabled
+PASS  import public vector
+PASS  account open after valid import
+PASS  public vector address
+PASS  words hidden after account open
+PASS  UI import public vector
+PASS  UI path matches public address
+PASS  end session clears account
+PASS  re-enter same test words
+PASS  re-entry restores same address
+PASS  invalid checksum rejected
+PASS  invalid checksum does not open account
+PASS  UI rejects invalid checksum
+PASS  UI shows checksum failure
+PASS  failed UI import stays closed
+PASS  home cursor on New test wallet
+PASS  new wallet shows disabled
+PASS  selecting new wallet does not open account
+PASS  selecting new wallet writes no words
+PASS  home Center starts load warning
+PASS  home Center does not generate a wallet
+PASS  open account for nav test
+PASS  lands on Account 1
+PASS  Left on Account 1 stays put
+PASS  Account 1 cannot show words
+PASS  Show address opens
+PASS  Left from address returns to Account 1
+PASS  address Left never returns to words
+PASS  still no word access
+PASS  idle not yet expired
+PASS  idle expires at 5 min
+PASS  idle uses elapsed time
+PASS  open account for timeout
+PASS  session holds before timeout
+PASS  account still open before timeout
+PASS  timeout fires
+PASS  timeout ends session
+PASS  timeout returns home
+PASS  timeout clears setup words
+
+ALL PASS (0 failures)
+PASS  status empty produces a reply
+PASS  status empty command
+PASS  status empty echoes request id
+PASS  status no account
+PASS  status empty has no payload
+PASS  status empty carries no address
+PASS  status ready produces a reply
+PASS  status ready command
+PASS  status account ready
+PASS  status ready has no payload
+PASS  status ready carries no address
+PASS  request starts pending approval
+PASS  request does not reply before approval
+PASS  status while pending replies
+PASS  status pending approval
+PASS  pending status has no address bytes
+PASS  status poll leaves request pending
+PASS  approval clears pending
+PASS  approval produces a reply
+PASS  approval is address response
+PASS  approval echoes request id
+PASS  approval payload length is 20
+PASS  approval returns public vector
+PASS  approval unused bytes stay zero
+PASS  tap does not approve
+PASS  tap produces no address reply
+PASS  already-held Center long-press ignored
+PASS  held Center produces no address
+PASS  fresh press then long-press approves
+PASS  fresh hold returns address
+PASS  fresh hold address matches vector
+PASS  Left reject clears pending
+PASS  reject produces a reply
+PASS  reject status
+PASS  reject has no address
+PASS  cancel clears pending
+PASS  cancel produces a reply
+PASS  cancel status
+PASS  cancel echoes cancel request id
+PASS  cancel idle produces a reply
+PASS  cancel idle is no pending request
+PASS  request holds before 30s
+PASS  request expires at 30s
+PASS  timeout produces a reply
+PASS  timeout status
+PASS  timeout echoes original request id
+PASS  cancel before late hold
+PASS  late approval after cancel is ignored
+PASS  timeout before late hold
+PASS  late approval after timeout is ignored
+PASS  unplug clears pending
+PASS  approval after unplug is ignored
+PASS  session end clears pending
+PASS  session end produces a reply
+PASS  session end reports cancelled
+PASS  approval after session end is ignored
+PASS  short report rejected
+PASS  bad version rejected
+PASS  unknown command rejected
+PASS  malformed reports do not start a request
+PASS  first request pending
+PASS  concurrent request replies
+PASS  concurrent request rejected as busy
+PASS  busy reply echoes second request id
+PASS  first request stays pending
+PASS  no-account request does not pend
+PASS  no-account request errors
+
+ALL PASS (0 failures)
+EXIT CODE: 0
+
+================================================================================
+COMMAND 2: PlatformIO firmware build
+export PATH="$HOME/.platformio/penv/bin:$PATH" && cd v0/core && pio run
+Processing blackpill_f401cc (platform: ststm32; board: blackpill_f401cc; framework: stm32cube)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/ststm32/blackpill_f401cc.html
+PLATFORM: ST STM32 (20.0.0) > WeAct Studio BlackPill V2.0 (STM32F401CC)
+HARDWARE: STM32F401CCU6 84MHz, 64KB RAM, 256KB Flash
+DEBUG: Current (blackmagic) External (blackmagic, cmsis-dap, jlink, stlink)
+PACKAGES: 
+ - framework-stm32cubef4 @ 1.28.3 
+ - tool-dfuutil @ 1.11.0 
+ - tool-ldscripts-ststm32 @ 0.3.0 
+ - toolchain-gccarmnoneeabi @ 1.70201.0 (7.2.1)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ off, Compatibility ~ soft
+Found 61 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Checking size .pio/build/blackpill_f401cc/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]   5.9% (used 3860 bytes from 65536 bytes)
+Flash: [==        ]  22.7% (used 59488 bytes from 262144 bytes)
+========================= [SUCCESS] Took 0.77 seconds =========================
+EXIT CODE: 0
+
+================================================================================
+COMMAND 3: snapshot SHA256
+v0/core/src/main.c: MATCH (expected=c84262cb760356a2579787913bd31ebbfe92200bd07b0d912851d087f4d04131 actual=c84262cb760356a2579787913bd31ebbfe92200bd07b0d912851d087f4d04131)
+v0/core/src/usb/hid_callbacks.c: MATCH (expected=341cca5197f04bb1061e02418aa1ac5fa5ab65f28b6745a3cfe89c16fe5d182d actual=341cca5197f04bb1061e02418aa1ac5fa5ab65f28b6745a3cfe89c16fe5d182d)
+v0/core/src/usb/hid_proto.c: MATCH (expected=ca8396d4d0850c9db325a2cf44feaca832e285817669693d7fef3491b1a5995e actual=ca8396d4d0850c9db325a2cf44feaca832e285817669693d7fef3491b1a5995e)
+v0/core/src/usb/hid_proto.h: MATCH (expected=9c2142096b30d8d36be2d54f4af9ca0b13b0845c4d121fd0ffd7123747087b00 actual=9c2142096b30d8d36be2d54f4af9ca0b13b0845c4d121fd0ffd7123747087b00)
+v0/core/src/usb/usb_descriptors.c: MATCH (expected=cff4457a9ec123a56c4ace315c3f61b16abf1a2b2fee85a829244bdd2e7eb684 actual=cff4457a9ec123a56c4ace315c3f61b16abf1a2b2fee85a829244bdd2e7eb684)
+v0/core/src/usb/usb_descriptors.h: MATCH (expected=757f9eb3a4b30a2179dd84877c7f5821cfc71513198fc94c1e160181f2dceafe actual=757f9eb3a4b30a2179dd84877c7f5821cfc71513198fc94c1e160181f2dceafe)
+v0/core/test/test_hid_proto.c: MATCH (expected=0a9abec677b52a069aedfb74c462811d9534ee40ad6f08b81c2c4b2ccd0b2efc actual=0a9abec677b52a069aedfb74c462811d9534ee40ad6f08b81c2c4b2ccd0b2efc)
+v0/core/Makefile: MATCH (expected=d0cbc9a171736ca9e0266b3bd1c88ec346e18a1d3b2f04762e0049088dade01c actual=d0cbc9a171736ca9e0266b3bd1c88ec346e18a1d3b2f04762e0049088dade01c)
+
+================================================================================
+COMMAND 4: USB identity check — v0/core/src/usb/usb_descriptors.c
+0x1209: FOUND
+0x4E4B: FOUND
+0x2C97: NOT FOUND
+0x5011: NOT FOUND
+Ledger: FOUND
+Nano S Plus: NOT FOUND

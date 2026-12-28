@@ -1,0 +1,132 @@
+T-NEXT-04 executor transcript
+Task: UI_NEXT section 4 software verification (mechanical only)
+Executor: worker-executor
+Started: 2026-12-25T22:59:17Z
+Permitted writes: engineering/results/T-NEXT-04-exec.txt only
+No firmware, desktop, or test source edits performed.
+
+================================================================================
+1. sha256sum -c engineering/results/T-NEXT-04-snapshot.txt (BEFORE)
+================================================================================
+Command: cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet && sha256sum -c engineering/results/T-NEXT-04-snapshot.txt
+Exit code: 0
+
+v0/core/src/main.c: OK
+v0/core/src/usb/hid_proto.c: OK
+v0/core/src/usb/hid_proto.h: OK
+v0/core/src/app/account.c: OK
+v0/core/src/app/account.h: OK
+v0/core/test/test_hid_proto.c: OK
+v0/core/test/test_account.c: OK
+desktop/noir_companion/ui.py: OK
+desktop/noir_companion/controller.py: OK
+desktop/noir_companion/proto.py: OK
+desktop/noir_companion/transport.py: OK
+desktop/tests/test_companion.py: OK
+
+================================================================================
+2. git rev-parse HEAD
+================================================================================
+Command: cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet && git rev-parse HEAD
+Exit code: 0
+
+668cee00d0aa7d101cf8632bbe2f7bd5338f9700
+
+================================================================================
+3. Host tests (v0/core)
+================================================================================
+Command: cd v0/core && make -B && ./host_test && ./host_test_account && ./host_test_hid_proto
+Exit code: 0
+
+(make -B: rebuilt host_test, host_test_account, host_test_hid_proto; trezor rand_insecure pragma note only)
+
+./host_test:
+ALL PASS (0 failures)
+
+./host_test_account:
+ALL PASS (0 failures)
+
+./host_test_hid_proto:
+ALL PASS (0 failures)
+
+================================================================================
+4. Desktop unittest
+================================================================================
+Command: cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/desktop && python3 -B -m unittest discover -v
+Exit code: 0
+
+Ran 40 tests in 0.417s
+
+OK
+
+================================================================================
+5. PlatformIO firmware build
+================================================================================
+Command: export PATH="$HOME/.platformio/penv/bin:$PATH" && cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core && pio run
+Exit code: 0
+
+Processing blackpill_f401cc (platform: ststm32; board: blackpill_f401cc; framework: stm32cube)
+========================= [SUCCESS] Took 0.71 seconds =========================
+RAM:   [=         ]   5.9% (used 3872 bytes from 65536 bytes)
+Flash: [==        ]  22.8% (used 59812 bytes from 262144 bytes)
+
+================================================================================
+6. sha256sum -c engineering/results/T-NEXT-04-snapshot.txt (AFTER)
+================================================================================
+Command: cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet && sha256sum -c engineering/results/T-NEXT-04-snapshot.txt
+Exit code: 0
+
+(same 13 files all OK as step 1)
+
+================================================================================
+7. HID_PROTO_VERSION
+================================================================================
+Command: grep HID_PROTO_VERSION v0/core/src/usb/hid_proto.h
+Exit code: 0
+
+v0/core/src/usb/hid_proto.h:10:#define HID_PROTO_VERSION     2
+
+================================================================================
+8. USB VID/PID (read-only)
+================================================================================
+Command: grep idVendor/idProduct in v0/core/src/usb/usb_descriptors.c
+Exit code: 0
+
+v0/core/src/usb/usb_descriptors.c:21:    .idVendor           = 0x1209,   /* pid.codes; allocation UNVERIFIED */
+v0/core/src/usb/usb_descriptors.c:22:    .idProduct          = 0x4E4B,   /* local research only */
+
+================================================================================
+9. lsusb (list only; no HID open/flash)
+================================================================================
+Command: lsusb
+Exit code: 0
+
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 32c2:0018 HS6209 2.4G Wireless Receiver
+Bus 003 Device 003: ID 0408:5477 Quanta Computer, Inc. HP Wide Vision HD Camera
+Bus 003 Device 004: ID 04f3:0c00 Elan Microelectronics Corp. ELAN:ARM-M4
+Bus 003 Device 005: ID 13d3:3567 IMC Networks Wireless_Device
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+Observation: No device with VID:PID 1209:4e4b (Noir research identity) present on this host.
+
+================================================================================
+ACCEPTANCE SUMMARY
+================================================================================
+- Snapshot match before: PASS (exit 0)
+- Snapshot match after:  PASS (exit 0)
+- host_test / host_test_account / host_test_hid_proto: ALL PASS
+- Desktop unittest: OK (40 tests)
+- pio run: SUCCESS
+- HID_PROTO_VERSION: 2
+- USB identity (source): 0x1209:0x4E4B
+- Source edits: none (this assignment)
+
+CLOSING NOTE
+Board walkthrough items 1–5 were NOT run in this assignment (no physical V0 session;
+no flash, HID open, or user-observed hardware steps). USB identity allocation
+remains unverified per task spec.
+
+Ended: 2026-12-25T22:59:17Z

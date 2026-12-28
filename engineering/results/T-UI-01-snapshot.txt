@@ -1,0 +1,9 @@
+bcc6d0999126c22c060b6f8acfae47c3bbb55b9b5c864f4649bec7695318ece9  v0/core/src/main.c
+9d6aef19fa54138bafe412d12892f8a127957d10076c41047881d036e5aec422  v0/core/src/ui/screens.c
+64bcc8ce584197a85aa9c5213c511c6093769483ddc30ca0cc86a42892740803  v0/core/src/ui/screens.h
+69bc2a46c09bf4dd810aa5ada1d3185bf56097f6165af4a07a219dc007993ef8  v0/core/src/app/account.c
+c2fc13598c58c56bad2906a605285caffc2ca1dcb87c5e4f155c6107c53b87c1  v0/core/src/app/account.h
+ded2d4e2c7ade667e26e87d906cb0b80cf946bdd023018d6fe116e66ff1c9e02  v0/core/src/app/word_entry.c
+f5a213e64ebebb66fe7e7d373003e8040ead87eb9f985ad8719ccee7b920f3ef  v0/core/src/app/word_entry.h
+365c00a09995d3c04156bd99346b144b758040dc2d1eab7d85ffc91a006bba6d  v0/core/test/test_account.c
+8f274f23f886adfa20ec1afe35ffa5151ff2e0d07a8799ee0205bc46cfbef1d5  v0/core/Makefile

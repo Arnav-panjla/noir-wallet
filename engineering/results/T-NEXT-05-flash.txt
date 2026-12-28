@@ -1,0 +1,201 @@
+T-NEXT-05-FLASH transcript
+Date: 2026-12-26
+Operator: worker-hardware
+Board: attached V0 BlackPill, STM32 ROM DFU
+Action: authorized local DFU firmware upload
+OLED: not observed (screen not visible to this agent)
+
+=== 1. firmware hash ===
+$ sha256sum /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core/.pio/build/blackpill_f401cc/firmware.bin
+5dab5f9a07a3d5c3dca520d70e99774ea062ff6b9ece80c8bf851efe7d29a759  /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core/.pio/build/blackpill_f401cc/firmware.bin
+Expected: 5dab5f9a07a3d5c3dca520d70e99774ea062ff6b9ece80c8bf851efe7d29a759
+Match: yes
+
+=== 2. pre-flash DFU check ===
+$ lsusb -d 0483:df11
+Bus 003 Device 011: ID 0483:df11 STMicroelectronics STM Device in DFU Mode
+
+$ lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 003: ID 0408:5477 Quanta Computer, Inc. HP Wide Vision HD Camera
+Bus 003 Device 004: ID 04f3:0c00 Elan Microelectronics Corp. ELAN:ARM-M4
+Bus 003 Device 005: ID 13d3:3567 IMC Networks Wireless_Device
+Bus 003 Device 006: ID 32c2:0018 HS6209 2.4G Wireless Receiver
+Bus 003 Device 011: ID 0483:df11 STMicroelectronics STM Device in DFU Mode
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+USB node: /dev/bus/usb/003/011 root-owned (crw-rw-r--)
+dfu-util: $HOME/.platformio/packages/tool-dfuutil/bin/dfu-util present
+pkexec: /usr/bin/pkexec
+DISPLAY=:1 WAYLAND_DISPLAY=wayland-1
+
+=== 3. unprivileged dfu-util ===
+$ $HOME/.platformio/packages/tool-dfuutil/bin/dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core/.pio/build/blackpill_f401cc/firmware.bin
+dfu-util 0.11
+
+Copyright 2005-2009 Weston Schmidt, Harald Welte and OpenMoko Inc.
+Copyright 2010-2021 Tormod Volden and Stefan Schmidt
+This program is Free Software and has ABSOLUTELY NO WARRANTY
+Please report bugs to http://sourceforge.net/p/dfu-util/tickets/
+
+dfu-util: Cannot open DFU device 0483:df11 found on devnum 11 (LIBUSB_ERROR_ACCESS)
+dfu-util: No DFU capable USB device available
+UNPRIVILEGED_EXIT=74
+
+=== 4. DFU still present before privileged retry ===
+$ lsusb -d 0483:df11
+Bus 003 Device 011: ID 0483:df11 STMicroelectronics STM Device in DFU Mode
+DFU_CHECK_EXIT=0
+
+=== 5. pkexec dfu-util ===
+$ pkexec $HOME/.platformio/packages/tool-dfuutil/bin/dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core/.pio/build/blackpill_f401cc/firmware.bin
+dfu-util 0.11
+
+Copyright 2005-2009 Weston Schmidt, Harald Welte and OpenMoko Inc.
+Copyright 2010-2021 Tormod Volden and Stefan Schmidt
+This program is Free Software and has ABSOLUTELY NO WARRANTY
+Please report bugs to http://sourceforge.net/p/dfu-util/tickets/
+
+Opening DFU capable USB device...
+Device ID 0483:df11
+Device DFU version 011a
+Claiming USB DFU Interface...
+Setting Alternate Interface #0 ...
+Determining device status...
+DFU state(10) = dfuERROR, status(10) = Device's firmware is corrupt. It cannot return to run-time (non-DFU) operations
+Clearing status
+Determining device status...
+DFU state(2) = dfuIDLE, status(0) = No error condition is present
+DFU mode device DFU version 011a
+Device returned transfer size 2048
+DfuSe interface name: "Internal Flash  "
+Downloading element to address = 0x08000000, size = 60248
+Erase   	[                         ]   0%            0 bytes
+Erase   	[=                        ]   6%         4096 bytes
+Erase   	[==                       ]  10%         6144 bytes
+Erase   	[===                      ]  13%         8192 bytes
+Erase   	[====                     ]  16%        10240 bytes
+Erase   	[=====                    ]  20%        12288 bytes
+Erase   	[======                   ]  27%        16384 bytes
+Erase   	[=======                  ]  30%        18432 bytes
+Erase   	[========                 ]  33%        20480 bytes
+Erase   	[=========                ]  37%        22528 bytes
+Erase   	[==========               ]  40%        24576 bytes
+Erase   	[===========              ]  44%        26624 bytes
+Erase   	[============             ]  50%        30720 bytes
+Erase   	[=============            ]  54%        32768 bytes
+Erase   	[==============           ]  57%        34816 bytes
+Erase   	[===============          ]  61%        36864 bytes
+Erase   	[================         ]  64%        38912 bytes
+Erase   	[=================        ]  71%        43008 bytes
+Erase   	[==================       ]  74%        45056 bytes
+Erase   	[===================      ]  78%        47104 bytes
+Erase   	[====================     ]  81%        49152 bytes
+Erase   	[=====================    ]  84%        51200 bytes
+Erase   	[======================   ]  88%        53248 bytes
+Erase   	[=======================  ]  95%        57344 bytes
+Erase   	[======================== ]  98%        59392 bytes
+Erase   	[=========================] 100%        60248 bytes
+Erase    done.
+Download	[                         ]   0%            0 bytes
+Download	[=                        ]   6%         4096 bytes
+Download	[==                       ]  10%         6144 bytes
+Download	[===                      ]  13%         8192 bytes
+Download	[====                     ]  16%        10240 bytes
+Download	[=====                    ]  20%        12288 bytes
+Download	[======                   ]  27%        16384 bytes
+Download	[=======                  ]  30%        18432 bytes
+Download	[========                 ]  33%        20480 bytes
+Download	[=========                ]  37%        22528 bytes
+Download	[==========               ]  40%        24576 bytes
+Download	[===========              ]  44%        26624 bytes
+Download	[============             ]  50%        30720 bytes
+Download	[=============            ]  54%        32768 bytes
+Download	[==============           ]  57%        34816 bytes
+Download	[===============          ]  61%        36864 bytes
+Download	[================         ]  64%        38912 bytes
+Download	[=================        ]  71%        43008 bytes
+Download	[==================       ]  74%        45056 bytes
+Download	[===================      ]  78%        47104 bytes
+Download	[====================     ]  81%        49152 bytes
+Download	[=====================    ]  84%        51200 bytes
+Download	[======================   ]  88%        53248 bytes
+Download	[======================   ]  91%        55296 bytes
+Download	[=======================  ]  95%        57344 bytes
+Download	[======================== ]  98%        59392 bytes
+Download	[=========================] 100%        60248 bytes
+Download done.
+File downloaded successfully
+Submitting leave request...
+Transitioning to dfuMANIFEST state
+PKEXEC_EXIT=0
+
+=== 6. post-upload lsusb after 5s ===
+$ sleep 5; lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 003: ID 0408:5477 Quanta Computer, Inc. HP Wide Vision HD Camera
+Bus 003 Device 004: ID 04f3:0c00 Elan Microelectronics Corp. ELAN:ARM-M4
+Bus 003 Device 005: ID 13d3:3567 IMC Networks Wireless_Device
+Bus 003 Device 006: ID 32c2:0018 HS6209 2.4G Wireless Receiver
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+$ lsusb -d 0483:df11
+(no match)
+DFU_LSUSB_EXIT=1
+
+$ lsusb -d 1209:4e4b
+(no match)
+NOIR_LSUSB_EXIT=1
+
+STM/Noir grep: no STM/Noir grep matches
+0483:df11 gone: yes
+1209:4e4b present: no
+Other STM/Noir IDs: none observed
+
+=== 7. post-upload lsusb after extra 8s ===
+$ sleep 8; lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 003: ID 0408:5477 Quanta Computer, Inc. HP Wide Vision HD Camera
+Bus 003 Device 004: ID 04f3:0c00 Elan Microelectronics Corp. ELAN:ARM-M4
+Bus 003 Device 005: ID 13d3:3567 IMC Networks Wireless_Device
+Bus 003 Device 006: ID 32c2:0018 HS6209 2.4G Wireless Receiver
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+$ lsusb -d 0483:df11
+(no match)
+DFU_LSUSB_EXIT=1
+
+$ lsusb -d 1209:4e4b
+(no match)
+NOIR_LSUSB_EXIT=1
+
+STM/Noir grep: no STM/Noir grep matches
+Bus 003 USB nodes after extra wait:
+/dev/bus/usb/003/001
+/dev/bus/usb/003/003
+/dev/bus/usb/003/004
+/dev/bus/usb/003/005
+/dev/bus/usb/003/006
+Device 011 (previous DFU node) is gone. No new USB node appeared on bus 003.
+
+=== summary ===
+firmware hash matched before flash: yes
+unprivileged upload: failed LIBUSB_ERROR_ACCESS, exit 74
+privileged upload: ran, File downloaded successfully, PKEXEC_EXIT=0
+0483:df11 after upload: gone
+1209:4e4b after upload: not observed
+other STM/Noir IDs: none observed
+source edits: none
+HID opened: no
+desktop companion started: no
+ATECC lock: not attempted
+USB VID/PID change: not attempted
+OLED: not observed
+
+Unresolved: board left DFU after :leave, but did not enumerate as 1209:4e4b or any other STM/Noir USB ID within ~13 seconds. Cause not determined from USB enumeration alone. Physical reset / BOOT0 state / firmware USB bring-up not checked in this task.

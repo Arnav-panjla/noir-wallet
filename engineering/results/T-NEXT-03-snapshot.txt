@@ -1,0 +1,4 @@
+075fcbb60999403d3da58f1fe46f1e4f741881ea3d7169d7838d26177c18a31d  v0/core/src/main.c
+8f6baada7ea51cfab7b6a54e2b8f79111d66a8ffb0c1e3b60cf203752cd254e9  desktop/noir_companion/ui.py
+ccdc0ddc9a9ea02e9d6ec9f01e7950ad21630cb158df0db7493f15f9544dd336  desktop/noir_companion/controller.py
+bace317adb19ea46d14c14045ddcdb92dd822edcc2025f0c872ecd5035d08f8a  desktop/tests/test_companion.py

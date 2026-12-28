@@ -1,0 +1,85 @@
+T-NEXT-03-EXEC mechanical verification transcript
+Date: 2026-12-26
+Repo: /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet
+Source edits: none (verification only)
+
+================================================================================
+Command 1: host tests (make -B && host_test* )
+================================================================================
+cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core && make -B && ./host_test && ./host_test_account && ./host_test_hid_proto
+
+Exit code: 0
+
+./host_test:
+ALL PASS (0 failures)
+
+./host_test_account:
+ALL PASS (0 failures)
+
+./host_test_hid_proto:
+ALL PASS (0 failures)
+
+================================================================================
+Command 2: desktop unit tests
+================================================================================
+cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/desktop && python3 -B -m unittest discover -v
+
+Exit code: 0
+
+Ran 40 tests in 0.533s
+OK
+
+================================================================================
+Command 3: PlatformIO firmware build
+================================================================================
+export PATH="$HOME/.platformio/penv/bin:$PATH" && cd .../v0/core && pio run
+
+Exit code: 0
+
+Processing blackpill_f401cc
+RAM:   5.9% (3872 / 65536)
+Flash: 22.8% (59812 / 262144)
+[SUCCESS] Took 0.81 seconds
+
+================================================================================
+Command 4: snapshot SHA256 recompute vs T-NEXT-03-snapshot.txt
+================================================================================
+cd repo root && sha256sum -c engineering/results/T-NEXT-03-snapshot.txt
+
+Exit code: 0 (sha256_exit=0)
+
+v0/core/src/main.c: MATCH (OK)
+desktop/noir_companion/ui.py: MATCH (OK)
+desktop/noir_companion/controller.py: MATCH (OK)
+desktop/tests/test_companion.py: MATCH (OK)
+
+Expected hashes (from snapshot):
+075fcbb60999403d3da58f1fe46f1e4f741881ea3d7169d7838d26177c18a31d  v0/core/src/main.c
+8f6baada7ea51cfab7b6a54e2b8f79111d66a8ffb0c1e3b60cf203752cd254e9  desktop/noir_companion/ui.py
+ccdc0ddc9a9ea02e9d6ec9f01e7950ad21630cb158df0db7493f15f9544dd336  desktop/noir_companion/controller.py
+bace317adb19ea46d14c14045ddcdb92dd822edcc2025f0c872ecd5035d08f8a  desktop/tests/test_companion.py
+
+All four paths: MATCH
+
+================================================================================
+Command 5: UI strings and HID_PROTO_VERSION
+================================================================================
+v0/core/src/main.c:
+  line 252: ui_title("COMPARE ETH ADDRESS");  — PRESENT
+  line 256: ui_hint("LEFT BACK", "");        — PRESENT
+
+v0/core/src/usb/hid_proto.h:
+  line 10: #define HID_PROTO_VERSION     2      — CONFIRMED (value 2)
+
+================================================================================
+Summary
+================================================================================
+Host tests:     PASS (exit 0)
+Desktop tests:  PASS 40/40 (exit 0)
+PIO build:      SUCCESS (exit 0)
+Snapshot:       4/4 MATCH
+UI strings:     COMPARE ETH ADDRESS + LEFT BACK present in main.c
+HID proto:      version 2 unchanged
+
+Unresolved issues: none
+Errors: none

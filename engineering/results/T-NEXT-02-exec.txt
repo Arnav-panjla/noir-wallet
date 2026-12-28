@@ -1,0 +1,46 @@
+T-NEXT-02-EXEC mechanical verification transcript
+Date: 2026-12-26
+Repo: /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet
+No source edits. No flash.
+
+=== Command 1: host tests ===
+cd v0/core && make -B && ./host_test && ./host_test_account && ./host_test_hid_proto
+Exit code: 0
+
+host_test: ALL PASS (0 failures) — 7 tests
+host_test_account: ALL PASS (0 failures) — 75 tests
+host_test_hid_proto: ALL PASS (0 failures) — 128 tests
+
+=== Command 2: desktop unittest ===
+cd desktop && python3 -B -m unittest discover -v
+Exit code: 0
+Ran 27 tests in 0.002s — OK
+
+=== Command 3: PlatformIO firmware build ===
+export PATH="$HOME/.platformio/penv/bin:$PATH" && cd v0/core && pio run
+Exit code: 0
+[SUCCESS] Took 0.71 seconds
+RAM: 5.9% (3864/65536), Flash: 22.8% (59676/262144)
+
+=== Command 4: snapshot sha256 vs engineering/results/T-NEXT-02-snapshot.txt ===
+MATCH  v0/core/src/usb/hid_proto.c
+MATCH  v0/core/src/usb/hid_proto.h
+MATCH  v0/core/test/test_hid_proto.c
+MATCH  desktop/noir_companion/proto.py
+MATCH  desktop/noir_companion/controller.py
+MATCH  desktop/noir_companion/transport.py
+MATCH  desktop/noir_companion/ui.py
+MATCH  desktop/tests/test_companion.py
+MATCH  README.md
+All 9 paths: MATCH (0 MISMATCH)
+
+=== Command 5: protocol version ===
+Firmware: v0/core/src/usb/hid_proto.h — #define HID_PROTO_VERSION 2 — CONFIRMED
+Desktop: desktop/noir_companion/proto.py — VERSION = 2 — CONFIRMED
+host_test_hid_proto includes: PASS status ready version is 2
+desktop test: test_protocol_version_is_two — ok
+
+=== Summary ===
+CMD1_EXIT=0 CMD2_EXIT=0 CMD3_EXIT=0
+Snapshot: all MATCH
+Versions: firmware 2, desktop 2

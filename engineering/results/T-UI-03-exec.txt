@@ -1,0 +1,219 @@
+T-UI-03-EXEC mechanical verification transcript
+Date: 2026-12-26
+Repo: /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet
+Source edits: none (verification only)
+
+================================================================================
+COMMAND 1: desktop unittest
+cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet && PYTHONPATH=desktop python3 -m unittest discover -s desktop/tests -v
+
+Exit code: 0
+
+test_controller_has_no_secret_fields (test_companion.CompanionTests.test_controller_has_no_secret_fields) ... ok
+test_copied_value_length_42 (test_companion.CompanionTests.test_copied_value_length_42) ... ok
+test_copy_gated_until_addresses_match (test_companion.CompanionTests.test_copy_gated_until_addresses_match) ... ok
+test_live_identity_constants (test_companion.CompanionTests.test_live_identity_constants) ... ok
+test_mismatch_clears_address_and_copy_permission (test_companion.CompanionTests.test_mismatch_clears_address_and_copy_permission) ... ok
+test_no_account_disables_view (test_companion.CompanionTests.test_no_account_disables_view) ... ok
+test_reconnect_requires_fresh_comparison (test_companion.CompanionTests.test_reconnect_requires_fresh_comparison) ... ok
+test_response_request_id_mismatch_ignored (test_companion.CompanionTests.test_response_request_id_mismatch_ignored) ... ok
+test_status_never_displays_address_even_with_buggy_payload (test_companion.CompanionTests.test_status_never_displays_address_even_with_buggy_payload) ... ok
+test_status_then_request_then_approved_address (test_companion.CompanionTests.test_status_then_request_then_approved_address) ... ok
+test_wrong_response_length_rejected (test_companion.CompanionTests.test_wrong_response_length_rejected) ... ok
+test_leading_zero_address_formatting (test_companion.FormatTests.test_leading_zero_address_formatting) ... ok
+test_public_vector_fourteen_split (test_companion.FormatTests.test_public_vector_fourteen_split) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.001s
+
+OK
+
+Desktop test result: PASS (13/13)
+
+================================================================================
+COMMAND 2: firmware host tests
+cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core && make && ./host_test && ./host_test_account && ./host_test_hid_proto
+
+Exit code: 0
+
+make: Nothing to be done for 'all'.
+(host_test)
+PASS  bip39 entropy->words
+PASS  bip39 words match (abandon x11 about)
+  mnemonic: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+PASS  bip39 seed vector (TREZOR)
+PASS  derive m/44'/60'/0'/0/0
+PASS  address == 0xf39F... (Hardhat account 0)
+PASS  sign hash
+PASS  verify signature
+PASS  RFC6979 deterministic (same sig twice)
+
+ALL PASS (0 failures)
+
+PASS  act is a complete word
+PASS  act prefixes longer words
+PASS  act still has next letters
+PASS  Center accepts short word act
+PASS  accepted word is act
+PASS  acro is not a complete word
+PASS  acro uniquely matches across
+PASS  unique full match accepted
+PASS  unique match expands to across
+PASS  new wallet creation disabled
+PASS  import public vector
+PASS  account open after valid import
+PASS  public vector address
+PASS  words hidden after account open
+PASS  UI import public vector
+PASS  UI path matches public address
+PASS  end session clears account
+PASS  re-enter same test words
+PASS  re-entry restores same address
+PASS  invalid checksum rejected
+PASS  invalid checksum does not open account
+PASS  UI rejects invalid checksum
+PASS  UI shows checksum failure
+PASS  failed UI import stays closed
+PASS  home cursor on New test wallet
+PASS  new wallet shows disabled
+PASS  selecting new wallet does not open account
+PASS  selecting new wallet writes no words
+PASS  home Center starts load warning
+PASS  home Center does not generate a wallet
+PASS  open account for nav test
+PASS  lands on Account 1
+PASS  Left on Account 1 stays put
+PASS  Account 1 cannot show words
+PASS  Show address opens
+PASS  Left from address returns to Account 1
+PASS  address Left never returns to words
+PASS  still no word access
+PASS  idle not yet expired
+PASS  idle expires at 5 min
+PASS  idle uses elapsed time
+PASS  open account for timeout
+PASS  session holds before timeout
+PASS  account still open before timeout
+PASS  timeout fires
+PASS  timeout ends session
+PASS  timeout returns home
+PASS  timeout clears setup words
+
+ALL PASS (0 failures)
+PASS  status empty produces a reply
+PASS  status empty command
+PASS  status empty echoes request id
+PASS  status no account
+PASS  status empty has no payload
+PASS  status empty carries no address
+PASS  status ready produces a reply
+PASS  status ready command
+PASS  status account ready
+PASS  status ready has no payload
+PASS  status ready carries no address
+PASS  request starts pending approval
+PASS  request does not reply before approval
+PASS  status while pending replies
+PASS  status pending approval
+PASS  pending status has no address bytes
+PASS  status poll leaves request pending
+PASS  approval clears pending
+PASS  approval produces a reply
+PASS  approval is address response
+PASS  approval echoes request id
+PASS  approval payload length is 20
+PASS  approval returns public vector
+PASS  approval unused bytes stay zero
+PASS  tap does not approve
+PASS  tap produces no address reply
+PASS  already-held Center long-press ignored
+PASS  held Center produces no address
+PASS  fresh press then long-press approves
+PASS  fresh hold returns address
+PASS  fresh hold address matches vector
+PASS  Left reject clears pending
+PASS  reject produces a reply
+PASS  reject status
+PASS  reject has no address
+PASS  cancel clears pending
+PASS  cancel produces a reply
+PASS  cancel status
+PASS  cancel echoes cancel request id
+PASS  cancel idle produces a reply
+PASS  cancel idle is no pending request
+PASS  request holds before 30s
+PASS  request expires at 30s
+PASS  timeout produces a reply
+PASS  timeout status
+PASS  timeout echoes original request id
+PASS  cancel before late hold
+PASS  late approval after cancel is ignored
+PASS  timeout before late hold
+PASS  late approval after timeout is ignored
+PASS  unplug clears pending
+PASS  approval after unplug is ignored
+PASS  session end clears pending
+PASS  session end produces a reply
+PASS  session end reports cancelled
+PASS  approval after session end is ignored
+PASS  short report rejected
+PASS  bad version rejected
+PASS  unknown command rejected
+PASS  malformed reports do not start a request
+PASS  first request pending
+PASS  concurrent request replies
+PASS  concurrent request rejected as busy
+PASS  busy reply echoes second request id
+PASS  first request stays pending
+PASS  no-account request does not pend
+PASS  no-account request errors
+
+ALL PASS (0 failures)
+
+Firmware host test result: PASS (3 binaries, ALL PASS 0 failures each)
+
+================================================================================
+COMMAND 3: sha256 snapshot recompute vs engineering/results/T-UI-03-snapshot.txt
+
+Exit code: 0
+
+MATCH  desktop/noir_companion/__init__.py
+MATCH  desktop/noir_companion/__main__.py
+MATCH  desktop/noir_companion/address.py
+MATCH  desktop/noir_companion/controller.py
+MATCH  desktop/noir_companion/proto.py
+MATCH  desktop/noir_companion/transport.py
+MATCH  desktop/noir_companion/ui.py
+MATCH  desktop/tests/__init__.py
+MATCH  desktop/tests/test_companion.py
+MATCH  README.md
+
+Snapshot match: ALL MATCH (10/10 paths)
+
+================================================================================
+COMMAND 4: address.py 42-character value -> three 14-character rows
+
+Inspection: desktop/noir_companion/address.py
+  COPY_LEN = 42, ROW_LEN = 14
+  format_copy_value: "0x" + 40 hex digits => len 42
+  format_rows: slices value[0:14], value[14:28], value[28:42]; asserts each row len 14
+
+Runtime check (PYTHONPATH=desktop python3):
+  value: 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 (len 42)
+  rows: ('0xf39fd6e51aad', '88f6f4ce6ab882', '7279cfffb92266') (each len 14)
+  CONFIRMED: 42-char copy value splits into three 14-char rows
+
+Unit tests: test_copied_value_length_42, test_public_vector_fourteen_split — ok in COMMAND 1
+
+================================================================================
+SUMMARY
+
+Task id: T-UI-03-EXEC
+Files changed: engineering/results/T-UI-03-exec.txt (this transcript only)
+Command 1 exit: 0 — desktop OK (13 tests)
+Command 2 exit: 0 — firmware host ALL PASS (3 binaries)
+Command 3 exit: 0 — snapshot ALL MATCH (10/10)
+Command 4: CONFIRMED (address.py + runtime + unit tests)
+Errors: none
+Unresolved issues: none
+Evidence path: engineering/results/T-UI-03-exec.txt

@@ -1,0 +1,52 @@
+T-NEXT-01-EXEC — mechanical verification transcript
+Date: 2026-12-26
+Repo: /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet
+
+=== Command 1: host tests ===
+Command: cd v0/core && make -B && ./host_test && ./host_test_account && ./host_test_hid_proto
+Exit code: 0
+
+Build: gcc host_test, host_test_account, host_test_hid_proto (make -B)
+
+./host_test:
+ALL PASS (0 failures)
+
+./host_test_account:
+ALL PASS (0 failures)
+
+./host_test_hid_proto:
+ALL PASS (0 failures)
+
+=== Command 2: PlatformIO firmware build ===
+Command: export PATH="$HOME/.platformio/penv/bin:$PATH" && cd v0/core && pio run
+Exit code: 0
+
+Processing blackpill_f401cc (platform: ststm32; board: blackpill_f401cc; framework: stm32cube)
+RAM:   [=         ]   5.9% (used 3860 bytes from 65536 bytes)
+Flash: [==        ]  22.7% (used 59636 bytes from 262144 bytes)
+========================= [SUCCESS] Took 0.70 seconds =========================
+
+=== Command 3: snapshot sha256 recomputation ===
+Source: engineering/results/T-NEXT-01-snapshot.txt (repo root)
+
+MATCH  v0/core/src/main.c
+MATCH  v0/core/src/usb/hid_proto.c
+MATCH  v0/core/src/usb/hid_proto.h
+MATCH  v0/core/test/test_account.c
+MATCH  v0/core/test/test_hid_proto.c
+
+Snapshot summary: 5/5 MATCH, 0 MISMATCH
+
+=== Command 4: HID_PROTO_VERSION check ===
+File: v0/core/src/usb/hid_proto.h
+Line 10: #define HID_PROTO_VERSION     1
+Result: CONFIRMED — HID_PROTO_VERSION is 1
+
+=== Summary ===
+task id: T-NEXT-01-EXEC
+host tests exit: 0 (all three ALL PASS)
+pio run exit: 0 (SUCCESS)
+snapshot: all MATCH
+HID_PROTO_VERSION: 1
+errors: none
+unresolved: none

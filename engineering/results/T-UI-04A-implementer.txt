@@ -1,0 +1,31 @@
+T-UI-04A implementer transcript
+Date: 2026-12-26
+
+Change: render_addr() in v0/core/src/main.c — align 14/14/14 wrap with render_share()
+  - line 1: 0x + first 12 hex digits (l1[15])
+  - line 2: next 14 hex digits (l2[15])
+  - line 3: final 14 hex digits (l3[15])
+  - BACK ui_hint unchanged
+
+--- Command 1 ---
+cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core && make && ./host_test && ./host_test_account && ./host_test_hid_proto
+Exit: 0
+
+make: Nothing to be done for 'all'.
+(host_test) ALL PASS (0 failures)
+(host_test_account) ALL PASS (0 failures)
+(host_test_hid_proto) ALL PASS (0 failures)
+
+--- Command 2 ---
+export PATH="$HOME/.platformio/penv/bin:$PATH" && cd .../v0/core && pio run
+Exit: 0
+========================= [SUCCESS] Took 1.11 seconds =========================
+Flash: 22.7% (59484 bytes)
+
+--- Command 3 ---
+cd .../noir-wallet && PYTHONPATH=desktop python3 -m unittest discover -s desktop/tests -v
+Exit: 0
+Ran 13 tests in 0.001s — OK
+
+--- sha256sum ---
+f36c44326670cdab05ead2e903795b82f06f4c5da5aa306ff687317ea106fca0  v0/core/src/main.c

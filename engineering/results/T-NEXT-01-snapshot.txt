@@ -1,0 +1,5 @@
+922debd550b2e395e6370b13c79660012e5e471d69fa6a0b13d31d404a1ce241  v0/core/src/main.c
+29b6492703156dc5973dae855ea118e519ca5fae4077b88bb1eafa29a0f1bf2d  v0/core/src/usb/hid_proto.c
+77b2f4b46129ed874a103bcb6e1a416dcbebf34861b9f1845722cf9468fa465d  v0/core/src/usb/hid_proto.h
+5b7c88feed6a6726e68a3e5ca219c780af56ae74da58da5502b8151cce32feb1  v0/core/test/test_account.c
+9df43b6472a11c3ba62abed7d065a0bf52414b980c76748fd185f9ba3d8bf621  v0/core/test/test_hid_proto.c

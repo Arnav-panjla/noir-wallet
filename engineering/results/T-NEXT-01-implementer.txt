@@ -1,0 +1,84 @@
+T-NEXT-01 implementer transcript
+Date: 2026-12-26
+Role: worker-implementer
+Protocol version: 1 (unchanged)
+No desktop edits. No flash. No session generation counter.
+
+Files changed:
+- v0/core/src/main.c
+- v0/core/src/usb/hid_proto.c
+- v0/core/src/usb/hid_proto.h
+- v0/core/test/test_account.c
+- v0/core/test/test_hid_proto.c
+- engineering/results/T-NEXT-01-implementer.txt
+- engineering/results/T-NEXT-01-snapshot.txt
+
+account.c / account.h / Makefile: unchanged. Shared account cleanup uses existing account_wipe().
+
+--- Pre-fix regression run ---
+Command:
+cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core && make -B host_test_account host_test_hid_proto && ./host_test_account && ./host_test_hid_proto
+
+host_test_account: ALL PASS (0 failures)
+  New account wipe/offline/idle tests already matched existing account_wipe/idle helpers.
+
+host_test_hid_proto: FAILED (6 failures)
+FAIL  status at 30010 ms does not postpone expiry
+FAIL  status at 30010 ms cannot release address
+FAIL  status at 30010 ms yields timeout
+FAIL  late status timeout has no address
+FAIL  blocked reply does not postpone expiry
+FAIL  blocked endpoint timeout replaces status
+HID_EXIT:1
+
+These failures match the observed defects: hid_proto_tick returned while reply_ready, so Status traffic and a blocked IN endpoint postponed the 30s deadline and a late Center hold could still release an address.
+
+--- Implementation ---
+- hid_proto_tick expires a pending request before draining the queue and even while a reply is unsent. Timeout/cancel overwrite a routine Status reply.
+- hid_proto_on_event now takes now_ms and rechecks (uint32_t)(now - pending_since) before CENTER_LONG approval. Hold at 29,999 ms may succeed; at 30,000 ms it times out.
+- hid_proto_usb_unmount clears HID account state, pending request, and any unsent reply.
+- hid_proto_session_end drops any unsent reply, then queues cancelled if a request was pending.
+- hid_proto_peek_reply lets main.c keep an unsent result if tud_hid_report declines the write.
+- main.c close_session() is shared by USB unmount, idle expiry, and explicit End session: account_wipe, HID cleanup, redraw Home.
+- Unmount, idle expiry, and request expiry run before sending a queued address or accepting a button event.
+- CENTER_LONG rechecks HAL_GetTick after the share-screen OLED path.
+- Never-mounted offline use is preserved: close_session(1) runs only on mounted-to-unmounted.
+
+--- Post-fix required commands ---
+Command 1:
+cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core && make -B && ./host_test && ./host_test_account && ./host_test_hid_proto
+Exit: 0
+host_test: ALL PASS (0 failures)
+host_test_account: ALL PASS (0 failures)
+host_test_hid_proto: ALL PASS (0 failures)
+
+Covered host cases:
+- hold at 29,999 ms succeeds
+- hold at 30,000 ms fails, including CENTER_LONG without a prior tick
+- Status traffic at 30,010 ms does not postpone expiry or release an address
+- blocked/unsent Status reply does not postpone expiry
+- unplug during approval and queued address transmission
+- reconnect after unmount shows no account and no old reply
+- unplug/wipe during word entry returns Home and clears words
+- never-mounted offline account use still works
+- idle timeout still ends the session, including tick wrap
+
+Command 2:
+export PATH="$HOME/.platformio/penv/bin:$PATH" && cd /home/arnav-panjla/Desktop/Codes/ToDo/serious_todo/noir-wallet/v0/core && pio run
+Exit: 0
+RAM:   5.9% (used 3860 bytes from 65536 bytes)
+Flash: 22.7% (used 59636 bytes from 262144 bytes)
+[SUCCESS] Took 0.83 seconds
+PlatformIO build is not a board test. Hardware was not flashed.
+
+--- sha256sum ---
+922debd550b2e395e6370b13c79660012e5e471d69fa6a0b13d31d404a1ce241  v0/core/src/main.c
+29b6492703156dc5973dae855ea118e519ca5fae4077b88bb1eafa29a0f1bf2d  v0/core/src/usb/hid_proto.c
+77b2f4b46129ed874a103bcb6e1a416dcbebf34861b9f1845722cf9468fa465d  v0/core/src/usb/hid_proto.h
+5b7c88feed6a6726e68a3e5ca219c780af56ae74da58da5502b8151cce32feb1  v0/core/test/test_account.c
+9df43b6472a11c3ba62abed7d065a0bf52414b980c76748fd185f9ba3d8bf621  v0/core/test/test_hid_proto.c
+
+Limitations:
+- main.c USB mount/unmount and TinyUSB decline-write paths are firmware-only; host tests cover the HAL-free protocol and account wipe helpers.
+- Board walkthrough remains open.
+- This is a research prototype, not production custody.

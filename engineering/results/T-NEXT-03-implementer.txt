@@ -1,0 +1,292 @@
+T-NEXT-03 implementer transcript
+Date: 2026-12-26
+Role: worker-implementer
+Protocol version: 2
+No flash. USB VID/PID unchanged.
+
+===== cd v0/core && make -B && ./host_test && ./host_test_account && ./host_test_hid_proto =====
+gcc -O2 -std=gnu99 -Wall -Wno-unused-function -Ilib/trezor-crypto -Isrc/crypto -Isrc/app -Isrc/usb -DUSE_BIP32_25519_CURVES=0 -DUSE_NEM=0 -DUSE_CARDANO=0 -DUSE_INSECURE_PRNG=1 -ffunction-sections -fdata-sections test/test_wallet.c src/crypto/wallet.c lib/trezor-crypto/bignum.c lib/trezor-crypto/ecdsa.c lib/trezor-crypto/curves.c lib/trezor-crypto/secp256k1.c lib/trezor-crypto/nist256p1.c lib/trezor-crypto/hmac.c lib/trezor-crypto/bip32.c lib/trezor-crypto/bip39.c lib/trezor-crypto/bip39_english.c lib/trezor-crypto/pbkdf2.c lib/trezor-crypto/base58.c lib/trezor-crypto/sha2.c lib/trezor-crypto/sha3.c lib/trezor-crypto/hasher.c lib/trezor-crypto/memzero.c lib/trezor-crypto/rfc6979.c lib/trezor-crypto/hmac_drbg.c lib/trezor-crypto/der.c lib/trezor-crypto/consteq.c lib/trezor-crypto/buffer.c lib/trezor-crypto/rand.c lib/trezor-crypto/rand_insecure.c -o host_test -Wl,--gc-sections
+lib/trezor-crypto/rand_insecure.c:44:9: note: ‘#pragma message: NOT SUITABLE FOR PRODUCTION USE! Replace random_buffer() function with your own secure code.’
+   44 | #pragma message( \
+      |         ^~~~~~~
+gcc -O2 -std=gnu99 -Wall -Wno-unused-function -Ilib/trezor-crypto -Isrc/crypto -Isrc/app -Isrc/usb -DUSE_BIP32_25519_CURVES=0 -DUSE_NEM=0 -DUSE_CARDANO=0 -DUSE_INSECURE_PRNG=1 -ffunction-sections -fdata-sections test/test_account.c src/crypto/wallet.c src/app/account.c src/app/word_entry.c lib/trezor-crypto/bignum.c lib/trezor-crypto/ecdsa.c lib/trezor-crypto/curves.c lib/trezor-crypto/secp256k1.c lib/trezor-crypto/nist256p1.c lib/trezor-crypto/hmac.c lib/trezor-crypto/bip32.c lib/trezor-crypto/bip39.c lib/trezor-crypto/bip39_english.c lib/trezor-crypto/pbkdf2.c lib/trezor-crypto/base58.c lib/trezor-crypto/sha2.c lib/trezor-crypto/sha3.c lib/trezor-crypto/hasher.c lib/trezor-crypto/memzero.c lib/trezor-crypto/rfc6979.c lib/trezor-crypto/hmac_drbg.c lib/trezor-crypto/der.c lib/trezor-crypto/consteq.c lib/trezor-crypto/buffer.c lib/trezor-crypto/rand.c lib/trezor-crypto/rand_insecure.c -o host_test_account -Wl,--gc-sections
+lib/trezor-crypto/rand_insecure.c:44:9: note: ‘#pragma message: NOT SUITABLE FOR PRODUCTION USE! Replace random_buffer() function with your own secure code.’
+   44 | #pragma message( \
+      |         ^~~~~~~
+gcc -O2 -std=gnu99 -Wall -Wno-unused-function -Ilib/trezor-crypto -Isrc/crypto -Isrc/app -Isrc/usb -DUSE_BIP32_25519_CURVES=0 -DUSE_NEM=0 -DUSE_CARDANO=0 -DUSE_INSECURE_PRNG=1 -ffunction-sections -fdata-sections test/test_hid_proto.c src/usb/hid_proto.c -o host_test_hid_proto -Wl,--gc-sections
+PASS  bip39 entropy->words
+PASS  bip39 words match (abandon x11 about)
+  mnemonic: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+PASS  bip39 seed vector (TREZOR)
+PASS  derive m/44'/60'/0'/0/0
+PASS  address == 0xf39F... (Hardhat account 0)
+PASS  sign hash
+PASS  verify signature
+PASS  RFC6979 deterministic (same sig twice)
+
+ALL PASS (0 failures)
+PASS  act is a complete word
+PASS  act prefixes longer words
+PASS  act still has next letters
+PASS  Center accepts short word act
+PASS  accepted word is act
+PASS  acro is not a complete word
+PASS  acro uniquely matches across
+PASS  unique full match accepted
+PASS  unique match expands to across
+PASS  new wallet creation disabled
+PASS  import public vector
+PASS  account open after valid import
+PASS  public vector address
+PASS  words hidden after account open
+PASS  UI import public vector
+PASS  UI path matches public address
+PASS  end session clears account
+PASS  re-enter same test words
+PASS  re-entry restores same address
+PASS  invalid checksum rejected
+PASS  invalid checksum does not open account
+PASS  UI rejects invalid checksum
+PASS  UI shows checksum failure
+PASS  failed UI import stays closed
+PASS  home cursor on New test wallet
+PASS  new wallet shows disabled
+PASS  selecting new wallet does not open account
+PASS  selecting new wallet writes no words
+PASS  home Center starts load warning
+PASS  home Center does not generate a wallet
+PASS  open account for nav test
+PASS  lands on Account 1
+PASS  Left on Account 1 stays put
+PASS  Account 1 cannot show words
+PASS  Show address opens
+PASS  Left from address returns to Account 1
+PASS  address Left never returns to words
+PASS  still no word access
+PASS  idle not yet expired
+PASS  idle expires at 5 min
+PASS  idle uses elapsed time
+PASS  open account for timeout
+PASS  session holds before timeout
+PASS  account still open before timeout
+PASS  timeout fires
+PASS  timeout ends session
+PASS  timeout returns home
+PASS  timeout clears setup words
+PASS  word entry started for unplug test
+PASS  typed first word before unplug
+PASS  unplug during entry returns home
+PASS  unplug during entry clears words
+PASS  unplug during entry clears word entry
+PASS  unplug during entry leaves account closed
+PASS  open account for unplug wipe
+PASS  address present before unplug wipe
+PASS  unplug wipe closes account
+PASS  unplug wipe redraws home
+PASS  unplug wipe clears address
+PASS  unplug wipe hides address pointer
+PASS  offline account opens without USB
+PASS  offline account stays open
+PASS  offline Show address works
+PASS  offline address matches vector
+PASS  offline explicit exit ends session
+PASS  offline explicit exit returns home
+PASS  open account for wrap idle
+PASS  wrap idle holds before timeout
+PASS  wrap idle expires at 5 min
+PASS  wrap idle ends session
+PASS  wrap idle returns home
+
+ALL PASS (0 failures)
+PASS  status empty produces a reply
+PASS  status empty command
+PASS  status empty echoes request id
+PASS  status no account
+PASS  status empty payload is generation
+PASS  status empty generation starts at 0
+PASS  status empty carries no address
+PASS  status ready produces a reply
+PASS  status ready version is 2
+PASS  status ready command
+PASS  status account ready
+PASS  status ready payload is generation
+PASS  generation increments on account open
+PASS  status ready carries no address
+PASS  request starts pending approval
+PASS  request does not reply before approval
+PASS  status while pending replies
+PASS  status pending approval
+PASS  pending status payload is generation
+PASS  pending status has no address bytes
+PASS  status poll leaves request pending
+PASS  approval clears pending
+PASS  approval produces a reply
+PASS  approval is address response
+PASS  approval echoes request id
+PASS  approval payload length is 20
+PASS  approval returns public vector
+PASS  approval unused bytes stay zero
+PASS  tap does not approve
+PASS  tap produces no address reply
+PASS  already-held Center long-press ignored
+PASS  held Center produces no address
+PASS  fresh press then long-press approves
+PASS  fresh hold returns address
+PASS  fresh hold address matches vector
+PASS  Left reject clears pending
+PASS  reject produces a reply
+PASS  reject status
+PASS  reject has no address
+PASS  cancel clears pending
+PASS  cancel produces a reply
+PASS  cancel status
+PASS  cancel echoes cancel request id
+PASS  cancel idle produces a reply
+PASS  cancel idle is no pending request
+PASS  request holds before 30s
+PASS  request expires at 30s
+PASS  timeout produces a reply
+PASS  timeout status
+PASS  timeout echoes original request id
+PASS  cancel before late hold
+PASS  late approval after cancel is ignored
+PASS  timeout before late hold
+PASS  late approval after timeout is ignored
+PASS  unplug clears pending
+PASS  approval after unplug is ignored
+PASS  session end clears pending
+PASS  session end produces a reply
+PASS  session end reports cancelled
+PASS  approval after session end is ignored
+PASS  short report rejected
+PASS  version 1 rejected
+PASS  unknown command rejected
+PASS  malformed reports do not start a request
+PASS  first request pending
+PASS  concurrent request replies
+PASS  concurrent request rejected as busy
+PASS  busy reply echoes second request id
+PASS  first request stays pending
+PASS  no-account request does not pend
+PASS  no-account request errors
+PASS  request still pending at 29999 ms
+PASS  hold at 29999 ms clears pending
+PASS  hold at 29999 ms produces a reply
+PASS  hold at 29999 ms returns address
+PASS  hold at 29999 ms matches vector
+PASS  hold at 30000 ms expires without a prior tick
+PASS  timeout at 30000 ms produces a reply
+PASS  hold at 30000 ms cannot release address
+PASS  timeout at 30000 ms has no address
+PASS  status at 30010 ms does not postpone expiry
+PASS  late status path still produces a reply
+PASS  status at 30010 ms cannot release address
+PASS  status at 30010 ms yields timeout
+PASS  late status timeout has no address
+PASS  pending survives status before deadline
+PASS  blocked reply does not postpone expiry
+PASS  expiry with blocked endpoint produces a reply
+PASS  blocked endpoint timeout replaces status
+PASS  blocked endpoint timeout has no address
+PASS  unplug during approval clears pending
+PASS  unplug during approval queues no reply
+PASS  hold after unplug during approval ignored
+PASS  approval queues address before unplug
+PASS  unplug drops unsent address reply
+PASS  status after reconnect produces a reply
+PASS  reconnect reply is status
+PASS  reconnect status shows no account
+PASS  reconnect status payload is generation
+PASS  reconnect carries no old address
+PASS  reconnect request does not pend
+PASS  reconnect request errors with no account
+PASS  wrap request holds before 30s
+PASS  wrap request expires at 30s
+PASS  wrap timeout status
+PASS  generation starts at 0 with no account
+PASS  generation increments on first account open
+PASS  generation stays while the same account remains open
+PASS  generation holds across account close
+PASS  generation increments on reopen after close
+PASS  reopen status carries no address
+PASS  wrapped generation still one byte
+PASS  generation wraps uint8 then increments
+
+ALL PASS (0 failures)
+host_exit=0
+
+===== cd desktop && python3 -B -m unittest discover -v =====
+test_cancel_ignores_late_approval (tests.test_companion.CompanionTests.test_cancel_ignores_late_approval) ... ok
+test_controller_has_no_secret_fields (tests.test_companion.CompanionTests.test_controller_has_no_secret_fields) ... ok
+test_copied_value_length_42 (tests.test_companion.CompanionTests.test_copied_value_length_42) ... ok
+test_copy_during_session_gap_writes_nothing (tests.test_companion.CompanionTests.test_copy_during_session_gap_writes_nothing) ... ok
+test_copy_gated_until_addresses_match (tests.test_companion.CompanionTests.test_copy_gated_until_addresses_match) ... ok
+test_failed_reads_never_enable_copy (tests.test_companion.CompanionTests.test_failed_reads_never_enable_copy) ... ok
+test_hidapi_write_prefixes_report_id (tests.test_companion.CompanionTests.test_hidapi_write_prefixes_report_id) ... ok
+test_hidraw_write_prefixes_report_id (tests.test_companion.CompanionTests.test_hidraw_write_prefixes_report_id) ... ok
+test_live_identity_constants (tests.test_companion.CompanionTests.test_live_identity_constants) ... ok
+test_mismatch_clears_address_and_copy_permission (tests.test_companion.CompanionTests.test_mismatch_clears_address_and_copy_permission) ... ok
+test_mismatch_requires_new_approval (tests.test_companion.CompanionTests.test_mismatch_requires_new_approval) ... ok
+test_missing_replies_never_enable_copy (tests.test_companion.CompanionTests.test_missing_replies_never_enable_copy) ... ok
+test_no_account_disables_view (tests.test_companion.CompanionTests.test_no_account_disables_view) ... ok
+test_open_account_after_connect_enables_view (tests.test_companion.CompanionTests.test_open_account_after_connect_enables_view)
+Connect while Home/no-account is displayed, then open the account. ... ok
+test_pending_shows_remaining_time (tests.test_companion.CompanionTests.test_pending_shows_remaining_time) ... ok
+test_protocol_version_is_two (tests.test_companion.CompanionTests.test_protocol_version_is_two) ... ok
+test_reconnect_requires_fresh_comparison (tests.test_companion.CompanionTests.test_reconnect_requires_fresh_comparison) ... ok
+test_reopen_between_polls_invalidates_match (tests.test_companion.CompanionTests.test_reopen_between_polls_invalidates_match) ... ok
+test_response_request_id_mismatch_ignored (tests.test_companion.CompanionTests.test_response_request_id_mismatch_ignored) ... ok
+test_stale_copy_after_end_session_is_disabled (tests.test_companion.CompanionTests.test_stale_copy_after_end_session_is_disabled)
+Approve, match, end the device session, pump: Copy must die. ... ok
+test_status_never_displays_address_even_with_buggy_payload (tests.test_companion.CompanionTests.test_status_never_displays_address_even_with_buggy_payload) ... ok
+test_status_poll_does_not_replace_approval_id (tests.test_companion.CompanionTests.test_status_poll_does_not_replace_approval_id) ... ok
+test_status_silence_forgets_match (tests.test_companion.CompanionTests.test_status_silence_forgets_match) ... ok
+test_status_then_request_then_approved_address (tests.test_companion.CompanionTests.test_status_then_request_then_approved_address) ... ok
+test_unexpected_response_types_never_enable_copy (tests.test_companion.CompanionTests.test_unexpected_response_types_never_enable_copy) ... ok
+test_version_mismatch_is_incompatible_firmware (tests.test_companion.CompanionTests.test_version_mismatch_is_incompatible_firmware) ... ok
+test_waiting_for_account_asks_to_load_words_on_noir (tests.test_companion.CompanionTests.test_waiting_for_account_asks_to_load_words_on_noir) ... ok
+test_wrong_ids_never_enable_copy (tests.test_companion.CompanionTests.test_wrong_ids_never_enable_copy) ... ok
+test_wrong_response_length_rejected (tests.test_companion.CompanionTests.test_wrong_response_length_rejected) ... ok
+test_copied_not_shown_when_clipboard_write_fails (tests.test_companion.DesktopUiTests.test_copied_not_shown_when_clipboard_write_fails) ... ok
+test_copy_only_after_match_and_copied_after_clipboard_write (tests.test_companion.DesktopUiTests.test_copy_only_after_match_and_copied_after_clipboard_write) ... ok
+test_disconnected_action_is_connect (tests.test_companion.DesktopUiTests.test_disconnected_action_is_connect) ... ok
+test_focus_never_lands_on_addresses_match (tests.test_companion.DesktopUiTests.test_focus_never_lands_on_addresses_match) ... ok
+test_keyboard_navigation_between_compare_actions (tests.test_companion.DesktopUiTests.test_keyboard_navigation_between_compare_actions) ... ok
+test_leading_zero_rows_stay_fourteen_characters (tests.test_companion.DesktopUiTests.test_leading_zero_rows_stay_fourteen_characters) ... ok
+test_long_error_message_does_not_break_refresh (tests.test_companion.DesktopUiTests.test_long_error_message_does_not_break_refresh) ... ok
+test_state_specific_actions (tests.test_companion.DesktopUiTests.test_state_specific_actions) ... ok
+test_waiting_account_shows_load_words_and_no_actions (tests.test_companion.DesktopUiTests.test_waiting_account_shows_load_words_and_no_actions) ... ok
+test_leading_zero_address_formatting (tests.test_companion.FormatTests.test_leading_zero_address_formatting) ... ok
+test_public_vector_fourteen_split (tests.test_companion.FormatTests.test_public_vector_fourteen_split) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.427s
+
+OK
+desktop_exit=0
+
+===== pio run =====
+Processing blackpill_f401cc (platform: ststm32; board: blackpill_f401cc; framework: stm32cube)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/ststm32/blackpill_f401cc.html
+PLATFORM: ST STM32 (20.0.0) > WeAct Studio BlackPill V2.0 (STM32F401CC)
+HARDWARE: STM32F401CCU6 84MHz, 64KB RAM, 256KB Flash
+DEBUG: Current (blackmagic) External (blackmagic, cmsis-dap, jlink, stlink)
+PACKAGES: 
+ - framework-stm32cubef4 @ 1.28.3 
+ - tool-dfuutil @ 1.11.0 
+ - tool-ldscripts-ststm32 @ 0.3.0 
+ - toolchain-gccarmnoneeabi @ 1.70201.0 (7.2.1)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ off, Compatibility ~ soft
+Found 61 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Checking size .pio/build/blackpill_f401cc/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]   5.9% (used 3872 bytes from 65536 bytes)
+Flash: [==        ]  22.8% (used 59812 bytes from 262144 bytes)
+========================= [SUCCESS] Took 0.71 seconds =========================
+pio_exit=0
