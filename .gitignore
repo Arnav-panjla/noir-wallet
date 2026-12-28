@@ -1,5 +1,9 @@
+# Local Cursor model routing
+.cursor/
+
 # PlatformIO
 .pio/
+/v0/core/lib/tinyusb/
 .vscode/
 .idea/
 *.code-workspace
