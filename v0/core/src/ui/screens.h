@@ -3,7 +3,8 @@
 
 #include <stdint.h>
 
-/* Minimal OLED UI framework: title bar, hint bar, centered text, menus. */
+/* Minimal OLED UI framework: title bar, hint bar, centered text, menus.
+ * Body rows stay within 20 characters at the 6-pixel advance. */
 
 void ui_clear(void);
 void ui_title(const char *title);

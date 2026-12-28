@@ -35,10 +35,10 @@ void ui_menu_draw(const ui_menu_t *m, const char *title) {
     ui_title(title);
     for (int i = 0; i < m->n; i++) {
         int y = 14 + i * 12;
-        char line[24];
+        char line[21]; /* max 20 body chars */
         int p = 0;
         line[p++] = (i == m->cursor) ? '>' : ' ';
-        for (const char *s = m->items[i]; *s; s++) line[p++] = *s;
+        for (const char *s = m->items[i]; *s && p < 20; s++) line[p++] = *s;
         line[p] = '\0';
         SSD1306_DrawString(6, y, line, 1);
     }

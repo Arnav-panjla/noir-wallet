@@ -1,11 +1,9 @@
-/* NOIR wallet — on-device seed generation proof-of-life.
+/* NOIR wallet — OLED account lifecycle (research prototype, TEST ONLY).
  *
- * The demo moment: press OK and the device mints a real 12-word seed from the
- * ATECC608B hardware TRNG, derives the BIP-32 path m/44'/60'/0'/0/0, and shows
- * the Ethereum address — all on the MCU. The private key never leaves the chip.
+ * RAM-only test session. Entropy is unverified, so New test wallet is
+ * disabled and Center on home never generates a mnemonic.
  *
- * Dirty-redraw pattern preserved: redraw ONLY on state change (a full OLED
- * refresh ~90ms stalls the button poll and drops quick taps). Idle loop ~10ms.
+ * Dirty-redraw: redraw ONLY on state change. Idle loop ~10ms.
  */
 
 #include "stm32f4xx_hal.h"
@@ -14,8 +12,9 @@
 #include "buttons.h"
 #include "screens.h"
 #include "atecc.h"
-#include "wallet.h"
+#include "account.h"
 #include "usb_setup.h"
+#include "hid_proto.h"
 #include "tusb.h"
 #include <string.h>
 #include <stdio.h>
@@ -89,28 +88,30 @@ void MX_I2C1_Init(void) {
     HAL_I2C_Init(&hi2c1);
 }
 
-typedef enum {
-    ST_SPLASH,
-    ST_WORDS,
-    ST_ADDR,
-    ST_SERIAL,
-    ST_ERROR,
-} state_t;
-
-static state_t state;
-static int      page;              /* which 3-word group is shown */
-
-static char     mnemonic[256];
-static char    *words[12];
+static account_t session;
 static uint8_t  serial[9];
-static uint8_t  addr[20];
+static uint32_t usb_snpsid;
+static uint32_t usb_dctl;
+static uint32_t usb_gccfg;
+static int      usb_mounted;
+static int      compare_visible;
 
-/* USB bring-up diagnostics (read once at boot + live mount flag). */
-static uint32_t usb_snpsid;        /* OTG FS Synopsys ID — 0x4F54xxxx if 48 MHz clk OK */
-static uint32_t usb_dctl;          /* DCTL @0x804 — bit1 = SDIS (soft disconnect) */
-static uint32_t usb_gccfg;         /* GCCFG @0x038 — bit16 = PWRDWN (FS PHY enable) */
-static int      usb_mounted;       /* 1 once host sets configuration */
-static uint32_t last_splash_refresh;
+static const char *home_items[ACCOUNT_HOME_ITEMS] = {
+    "Load test words",
+    "New test wallet",
+    "Device info",
+};
+
+static const char *account_items[ACCOUNT_MENU_ITEMS] = {
+    "Show address",
+    "End session",
+    "Device info",
+};
+
+static const char *fail_items[2] = {
+    "Review words",
+    "Cancel",
+};
 
 static void hexstr(const uint8_t *d, int n, char *out) {
     static const char h[] = "0123456789abcdef";
@@ -121,147 +122,220 @@ static void hexstr(const uint8_t *d, int n, char *out) {
     out[2 * n] = 0;
 }
 
-/* Split the space-separated mnemonic in place into `words`. MUST be called
- * only AFTER wallet_seed_from_mnemonic() (which needs the intact string). */
-static int split_words(char *mn) {
-    int n = 0;
-    char *p = mn;
-    while (*p && n < 12) {
-        words[n++] = p;
-        while (*p && *p != ' ') p++;
-        if (*p) *p++ = 0;
-    }
-    return n;
-}
-
-static void enable_cycle_counter(void) {
-    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
-    DWT->CYCCNT = 0;
-    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
-}
-
-/* Mix in MCU entropy (free-running 84 MHz cycle counter + tick, with LCG
- * churn) so the seed is unique per generation even if the ATECC TRNG is
- * deterministic on this fresh/unconfigured chip. */
-static void mix_entropy(uint8_t *buf, int len) {
-    uint32_t v = DWT->CYCCNT ^ (HAL_GetTick() << 16);
-    for (int i = 0; i < len; i++) {
-        v = v * 1664525u + 1013904223u;
-        v ^= DWT->CYCCNT ^ HAL_GetTick();
-        buf[i] ^= (uint8_t)(v >> 24);
+static acc_input_t map_btn(int id) {
+    switch (id) {
+    case BTN_LEFT:   return ACC_IN_LEFT;
+    case BTN_RIGHT:  return ACC_IN_RIGHT;
+    case BTN_UP:     return ACC_IN_UP;
+    case BTN_DOWN:   return ACC_IN_DOWN;
+    default:         return ACC_IN_CENTER;
     }
 }
 
-static int generate(void) {
-    uint8_t rnd[32], entropy[16], seed[64], priv[32], pub65[65];
-
-    /* 16 bytes of true entropy from the secure element. */
-    if (atecc_random(&hi2c1, ATECC_ADDR7, rnd) != 0) return -1;
-    memcpy(entropy, rnd, 16);
-    mix_entropy(entropy, 16);   /* guarantee per-generation uniqueness */
-
-    if (wallet_mnemonic_from_entropy(entropy, 16, mnemonic) != 0) return -1;
-    wallet_seed_from_mnemonic(mnemonic, "", seed);          /* needs intact string */
-    if (wallet_derive_eth(seed, 0, priv, pub65, addr) != 0) return -1;
-    if (split_words(mnemonic) != 12) return -1;             /* split after use */
-
-    /* Non-fatal: chip serial is only for the "authenticity" display. */
-    atecc_read_serial(&hi2c1, ATECC_ADDR7, serial);
-
-    memset(rnd, 0, sizeof rnd);
-    memset(entropy, 0, sizeof entropy);
-    memset(seed, 0, sizeof seed);
-    memset(priv, 0, sizeof priv);
-    memset(pub65, 0, sizeof pub65);
-    return 0;
+static void render_home(void) {
+    ui_menu_t m = { home_items, ACCOUNT_HOME_ITEMS, session.home_cursor };
+    ui_menu_draw(&m, "NOIR V0 TEST ONLY");
 }
 
-static void render_splash(void) {
-    char dbg[22];
+static void render_account_menu(void) {
+    ui_menu_t m = { account_items, ACCOUNT_MENU_ITEMS, session.account_cursor };
+    ui_menu_draw(&m, "ACCOUNT 1 TEST");
+}
+
+static void render_fail(void) {
+    ui_menu_t m = { fail_items, 2, session.fail_cursor };
+    ui_menu_draw(&m, "CHECKSUM FAIL");
+}
+
+static void render_disabled(void) {
     ui_clear();
-    ui_text_center(6, "NOIR", 2);
-    ui_text_center(28, "WALLET", 1);
-    if (usb_mounted) {
-        snprintf(dbg, sizeof dbg, "USB CONNECTED");
-    } else if ((usb_snpsid & 0xFFFF0000u) == 0x4F540000u) {
-        snprintf(dbg, sizeof dbg, "irq %lu sd%u nb%u",
-                 (unsigned long)usb_irq_count,
-                 (unsigned)(usb_dctl >> 1) & 1u,      /* SDIS: 0 = D+ up */
-                 (unsigned)(usb_gccfg >> 21) & 1u);   /* NOVBUSSENS: 1 = VBUS overridden */
+    ui_title("NEW TEST WALLET");
+    ui_text(4, 16, "Creation disabled", 1);
+    ui_text(4, 28, "Entropy unverified", 1);
+    ui_hint("BACK", "");
+    ui_render();
+}
+
+static void render_warn(void) {
+    ui_clear();
+    ui_title("TEST ONLY");
+    ui_text(4, 16, "Lost on power off", 1);
+    ui_text(4, 28, "Disposable words", 1);
+    ui_hint("BACK", "OK START");
+    ui_render();
+}
+
+static void render_word(void) {
+    char title[20];
+    char line[21];
+    const char *cand = word_entry_candidate(&session.entry);
+    snprintf(title, sizeof title, "WORD %d/12", session.word_index + 1);
+    ui_clear();
+    ui_title(title);
+    snprintf(line, sizeof line, "Prefix: %s", session.entry.prefix);
+    ui_text(4, 14, line, 1);
+    if (session.entry.letter) {
+        snprintf(line, sizeof line, "Next: %c", session.entry.letter);
     } else {
-        snprintf(dbg, sizeof dbg, "USB CLK DEAD %08lx", (unsigned long)usb_snpsid);
+        snprintf(line, sizeof line, "Next: -");
     }
-    ui_text_center(40, dbg, 1);
-    ui_hint("", "OK");
+    ui_text(4, 26, line, 1);
+    snprintf(line, sizeof line, "Cand: %s", cand);
+    ui_text(4, 38, line, 1);
+    ui_hint("DEL  ADD", "OK");
     ui_render();
 }
 
-static void render_generating(void) {
+static void render_review(void) {
+    char title[20];
+    snprintf(title, sizeof title, "REVIEW %d-%d/12",
+             session.review_page * 3 + 1, session.review_page * 3 + 3);
     ui_clear();
-    ui_title("GENERATING");
-    ui_text_center(24, "ATECC TRNG", 1);
-    ui_text_center(34, "BIP39 seed", 1);
-    ui_render();
-}
-
-static void render_words(void) {
-    char t[20];
-    snprintf(t, sizeof t, "SEED %d-%d/12", page * 3 + 1, page * 3 + 3);
-    ui_clear();
-    ui_title(t);
+    ui_title(title);
     for (int i = 0; i < 3; i++) {
-        int idx = page * 3 + i;
+        int idx = session.review_page * 3 + i;
         char line[20];
-        snprintf(line, sizeof line, "%2d. %s", idx + 1, words[idx]);
+        snprintf(line, sizeof line, "%2d. %s", idx + 1, session.words[idx]);
         ui_text(4, 14 + i * 12, line, 1);
     }
-    ui_hint("UP DN", "OK ADDR");
+    if (session.review_opens_account && session.review_seen == 0x0F) {
+        ui_hint("BACK PG", "OK OPEN");
+    } else {
+        ui_hint("BACK PG", "RIGHT");
+    }
     ui_render();
+}
+
+static void fill_addr_rows(char l1[15], char l2[15], char l3[15]) {
+    char hex[41];
+    hexstr(session.addr, 20, hex);
+    memcpy(l1, "0x", 2);
+    memcpy(l1 + 2, hex, 12); l1[14] = 0;
+    memcpy(l2, hex + 12, 14); l2[14] = 0;
+    memcpy(l3, hex + 26, 14); l3[14] = 0;
 }
 
 static void render_addr(void) {
-    char hex[41];
-    hexstr(addr, 20, hex);
-    char l1[22] = "0x";
-    memcpy(l1 + 2, hex, 18); l1[20] = 0;      /* "0x" + 18 hex */
-    char l2[21];
-    memcpy(l2, hex + 18, 20); l2[20] = 0;     /* next 20 hex */
-    char l3[3];
-    memcpy(l3, hex + 38, 2); l3[2] = 0;       /* final 2 hex */
+    char l1[15];
+    char l2[15];
+    char l3[15];
+    fill_addr_rows(l1, l2, l3);
     ui_clear();
     ui_title("ETH ADDRESS");
     ui_text(4, 16, l1, 1);
     ui_text(4, 26, l2, 1);
     ui_text(4, 36, l3, 1);
-    ui_hint("BACK", "OK ID");
-    ui_render();
-}
-
-static void render_serial(void) {
-    char hex[19];
-    hexstr(serial, 9, hex);
-    ui_clear();
-    ui_title("CHIP SERIAL");
-    ui_text_center(24, hex, 1);
     ui_hint("BACK", "");
     ui_render();
 }
 
-static void render_error(void) {
+static void render_share(void) {
+    char l1[15];
+    char l2[15];
+    char l3[15];
+    fill_addr_rows(l1, l2, l3);
     ui_clear();
-    ui_title("ERROR");
-    ui_text_center(24, "ATECC FAIL", 1);
-    ui_hint("", "OK RETRY");
+    ui_title("SHARE ETH ADDRESS?");
+    ui_text(4, 16, l1, 1);
+    ui_text(4, 26, l2, 1);
+    ui_text(4, 36, l3, 1);
+    ui_hint("LEFT NO", "HOLD OK");
+    ui_render();
+}
+
+static void render_compare(void) {
+    char l1[15];
+    char l2[15];
+    char l3[15];
+    fill_addr_rows(l1, l2, l3);
+    ui_clear();
+    ui_title("COMPARE ETH ADDRESS");
+    ui_text(4, 16, l1, 1);
+    ui_text(4, 26, l2, 1);
+    ui_text(4, 36, l3, 1);
+    ui_hint("LEFT BACK", "");
+    ui_render();
+}
+
+static int last_reply_was_address(void) {
+    uint8_t reply[HID_PROTO_REPORT_LEN];
+    if (!hid_proto_peek_reply(reply)) return 0;
+    return reply[0] == HID_PROTO_VERSION && reply[1] == HID_CMD_ADDR_RSP;
+}
+
+static void render_info(void) {
+    char hex[19];
+    char line[21];
+    hexstr(serial, 9, hex);
+    ui_clear();
+    ui_title("DEVICE INFO");
+    snprintf(line, sizeof line, "SN %s", hex);
+    ui_text(4, 14, line, 1);
+    if (usb_mounted) {
+        snprintf(line, sizeof line, "USB enumerated");
+    } else if ((usb_snpsid & 0xFFFF0000u) == 0x4F540000u) {
+        snprintf(line, sizeof line, "USB idle sd%u",
+                 (unsigned)(usb_dctl >> 1) & 1u);
+    } else {
+        snprintf(line, sizeof line, "USB CLK DEAD");
+    }
+    ui_text(4, 26, line, 1);
+    snprintf(line, sizeof line, "GCCFG %08lx", (unsigned long)usb_gccfg);
+    ui_text(4, 38, line, 1);
+    ui_hint("BACK", "");
     ui_render();
 }
 
 static void render(void) {
-    switch (state) {
-    case ST_SPLASH: render_splash();    break;
-    case ST_WORDS:  render_words();     break;
-    case ST_ADDR:   render_addr();      break;
-    case ST_SERIAL: render_serial();    break;
-    case ST_ERROR:  render_error();     break;
+    if (hid_proto_pending() && account_is_open(&session)) {
+        render_share();
+        return;
+    }
+    if (compare_visible && account_is_open(&session)) {
+        render_compare();
+        return;
+    }
+    switch (session.screen) {
+    case ACC_SCR_HOME:         render_home();         break;
+    case ACC_SCR_NEW_DISABLED: render_disabled();     break;
+    case ACC_SCR_WARN:         render_warn();         break;
+    case ACC_SCR_WORD:         render_word();         break;
+    case ACC_SCR_BAD_CHECKSUM: render_fail();         break;
+    case ACC_SCR_REVIEW:       render_review();       break;
+    case ACC_SCR_ACCOUNT:      render_account_menu(); break;
+    case ACC_SCR_ADDRESS:      render_addr();         break;
+    case ACC_SCR_INFO:         render_info();         break;
+    }
+}
+
+/* Explicit exit, idle expiry, and USB unmount share this cleanup. */
+static void close_session(int host_gone) {
+    compare_visible = 0;
+    account_wipe(&session);
+    if (host_gone) {
+        hid_proto_usb_unmount();
+    } else {
+        hid_proto_session_end();
+    }
+    render();
+}
+
+static void finish_pending_ui(void) {
+    /* Approval keeps the three rows. Reject, cancel, and timeout restore
+     * the screen that was showing before the share prompt. */
+    if (last_reply_was_address() && account_is_open(&session)) {
+        compare_visible = 1;
+    }
+    render();
+}
+
+/* Peek first so a declined TinyUSB write does not drop the result. */
+static void try_send_reply(void) {
+    uint8_t reply[HID_PROTO_REPORT_LEN];
+    if (!usb_mounted || !tud_hid_ready()) return;
+    if (!hid_proto_peek_reply(reply)) return;
+    if (tud_hid_report(0, reply, HID_PROTO_REPORT_LEN)) {
+        hid_proto_take_reply(reply);
     }
 }
 
@@ -273,61 +347,102 @@ int main(void) {
     SSD1306_Init(&hi2c1);
     buttons_init();
 
-    enable_cycle_counter();
-    atecc_selftest(&hi2c1, ATECC_ADDR7);   /* condition the TRNG (best effort) */
-    usb_init();                            /* OTG FS + TinyUSB HID */
-    usb_snpsid = USB_OTG_FS->Reserved40[0]; /* GSNPSID @0x40 — 0x4F54xxxx = 48 MHz clk alive */
-    usb_dctl   = *(volatile uint32_t *)(USB_OTG_FS_PERIPH_BASE + 0x804UL); /* DCTL */
-    usb_gccfg  = USB_OTG_FS->GCCFG;         /* GCCFG @0x38 — PWRDWN bit16 = FS PHY on */
+    atecc_read_serial(&hi2c1, ATECC_ADDR7, serial);
+    usb_init();
+    usb_snpsid = USB_OTG_FS->Reserved40[0];
+    usb_dctl   = *(volatile uint32_t *)(USB_OTG_FS_PERIPH_BASE + 0x804UL);
+    usb_gccfg  = USB_OTG_FS->GCCFG;
     usb_mounted = 0;
 
-    state = ST_SPLASH;
-    page = 0;
+    account_init(&session);
+    hid_proto_init();
     render();
 
-    while (1) {
-        tud_task();          /* TinyUSB device stack */
+    int center_held = 0;
+    int was_pending = 0;
 
-        int m = tud_mounted();
+    while (1) {
+        tud_task();
+
+        int mounted = tud_mounted();
+        if (usb_mounted && !mounted) {
+            close_session(1);
+        }
+        usb_mounted = mounted;
+
         uint32_t now = HAL_GetTick();
-        if (state == ST_SPLASH &&
-            (m != usb_mounted || (now - last_splash_refresh) >= 500u)) {
-            usb_mounted = m;
-            last_splash_refresh = now;
-            render();        /* live-update IRQ count / "USB CONNECTED" */
+
+        /* Unmount, idle expiry, and request expiry run before a queued
+         * address send or any button approval. */
+        if (account_idle_check(&session, now)) {
+            close_session(0);
+        }
+
+        hid_proto_set_session(account_is_open(&session), account_address(&session));
+        hid_proto_set_center_held(center_held);
+        hid_proto_tick(now);
+
+        try_send_reply();
+
+        int pending = hid_proto_pending();
+        if (pending != was_pending) {
+            int ended = was_pending && !pending;
+            was_pending = pending;
+            if (ended) {
+                finish_pending_ui();
+            } else {
+                render();
+            }
         }
 
         btn_evt_t ev;
-        if (buttons_poll(&ev) && ev.ev == BTN_PRESS) {
-            int changed = 0;
-            switch (state) {
-            case ST_SPLASH:
-                if (ev.id == BTN_CENTER) {
-                    render_generating();
-                    if (generate() != 0) state = ST_ERROR;
-                    else { page = 0; state = ST_WORDS; }
-                    changed = 1;
-                }
-                break;
-            case ST_WORDS:
-                if (ev.id == BTN_UP && page > 0)       { page--; changed = 1; }
-                else if (ev.id == BTN_DOWN && page < 3) { page++; changed = 1; }
-                else if (ev.id == BTN_CENTER) { state = ST_ADDR; changed = 1; }
-                else if (ev.id == BTN_LEFT)   { state = ST_SPLASH; changed = 1; }
-                break;
-            case ST_ADDR:
-                if (ev.id == BTN_CENTER) { state = ST_SERIAL; changed = 1; }
-                else if (ev.id == BTN_LEFT) { state = ST_WORDS; changed = 1; }
-                break;
-            case ST_SERIAL:
-                if (ev.id == BTN_LEFT) { state = ST_ADDR; changed = 1; }
-                break;
-            case ST_ERROR:
-                if (ev.id == BTN_CENTER) { state = ST_SPLASH; changed = 1; }
-                break;
+        if (buttons_poll(&ev)) {
+            now = HAL_GetTick();
+            account_note_input(&session, now);
+            if (ev.id == BTN_CENTER) {
+                if (ev.ev == BTN_PRESS) center_held = 1;
+                if (ev.ev == BTN_RELEASE) center_held = 0;
+                hid_proto_set_center_held(center_held);
             }
-            if (changed) render();
+
+            hid_proto_tick(now);
+
+            if (hid_proto_pending()) {
+                if (ev.id == BTN_LEFT && ev.ev == BTN_PRESS) {
+                    hid_proto_on_event(HID_EV_LEFT_PRESS, now);
+                } else if (ev.id == BTN_CENTER) {
+                    if (ev.ev == BTN_PRESS) hid_proto_on_event(HID_EV_CENTER_PRESS, now);
+                    if (ev.ev == BTN_RELEASE) hid_proto_on_event(HID_EV_CENTER_RELEASE, now);
+                    if (ev.ev == BTN_LONG_PRESS) {
+                        /* Recheck the deadline after any OLED refresh. */
+                        now = HAL_GetTick();
+                        hid_proto_tick(now);
+                        hid_proto_on_event(HID_EV_CENTER_LONG, now);
+                    }
+                }
+                if (!hid_proto_pending()) {
+                    was_pending = 0;
+                    finish_pending_ui();
+                }
+            } else if (compare_visible && ev.ev == BTN_PRESS) {
+                if (ev.id == BTN_LEFT) {
+                    compare_visible = 0;
+                    session.screen = ACC_SCR_ACCOUNT;
+                    render();
+                }
+            } else if (ev.ev == BTN_PRESS) {
+                int was_open = account_is_open(&session);
+                if (account_handle(&session, map_btn(ev.id))) {
+                    if (was_open && !account_is_open(&session)) {
+                        close_session(0);
+                    } else {
+                        render();
+                    }
+                }
+            }
         }
+
+        try_send_reply();
         HAL_Delay(10);
     }
 }

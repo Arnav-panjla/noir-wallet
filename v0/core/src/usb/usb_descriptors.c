@@ -1,9 +1,8 @@
 /* NOIR wallet — USB descriptors.
  *
- * Emulates a Ledger Nano S Plus (VID 0x2C97, PID 0x5011) so stock MetaMask
- * auto-detects the device. Compile-time flag NOIR_HONEST_VID switches to a
- * pidcodes VID (0x1209:0x4E4B) for anything beyond personal use — see the
- * hardware-wallet-dev skill for the USB-IF collision rationale.
+ * Local research firmware identity: VID/PID 0x1209:0x4E4B, manufacturer
+ * "Noir", product "Noir V0". Allocation of those IDs is UNVERIFIED; this
+ * image is not for distribution. Do not advertise Ledger IDs or strings.
  */
 
 #include "tusb.h"
@@ -19,13 +18,8 @@ tusb_desc_device_t const desc_device = {
     .bDeviceSubClass    = 0x00,
     .bDeviceProtocol    = 0x00,
     .bMaxPacketSize0    = CFG_TUD_ENDPOINT0_SIZE,
-#ifdef NOIR_HONEST_VID
-    .idVendor           = 0x1209,   /* pidcodes.net */
-    .idProduct          = 0x4E4B,
-#else
-    .idVendor           = 0x2C97,   /* Ledger */
-    .idProduct          = 0x5011,   /* Nano S Plus */
-#endif
+    .idVendor           = 0x1209,   /* pid.codes; allocation UNVERIFIED */
+    .idProduct          = 0x4E4B,   /* local research only */
     .bcdDevice          = 0x0100,
     .iManufacturer      = 0x01,
     .iProduct           = 0x02,
@@ -34,8 +28,7 @@ tusb_desc_device_t const desc_device = {
 };
 
 /* ---- HID report descriptor ------------------------------------- */
-/* 64-byte vendor report, report ID 0, both input and output — matches the
- * Ledger HID transport's fixed 64-byte frames. */
+/* 64-byte vendor report, report ID 0, both input and output. */
 uint8_t const desc_hid_report[] = {
     TUD_HID_REPORT_DESC_GENERIC_INOUT(CFG_TUD_HID_EP_BUFSIZE)
 };
@@ -53,8 +46,8 @@ uint8_t const desc_configuration[] = {
 static const char *const string_desc_arr[] = {
     /* 0 = langid, handled specially */
     (const char[]){0x09, 0x04},
-    "Ledger",          /* 1: iManufacturer */
-    "Nano S Plus",     /* 2: iProduct */
+    "Noir",            /* 1: iManufacturer */
+    "Noir V0",         /* 2: iProduct */
     "NOIR0001",        /* 3: iSerialNumber */
 };
 

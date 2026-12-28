@@ -3,7 +3,7 @@
 
 #include "tusb.h"
 
-/* Single HID interface (Ledger-style: bidirectional 64-byte reports). */
+/* Single HID interface: bidirectional 64-byte reports. */
 enum {
     ITF_NUM_HID = 0,
     ITF_NUM_TOTAL
